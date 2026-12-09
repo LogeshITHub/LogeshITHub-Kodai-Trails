@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { CloudFog, Flame, Home, Trees } from "lucide-react";
+import { CloudFog, Flame, Home, Mountain, Trees } from "lucide-react";
 import { siteConfig } from "../config/siteConfig";
 import { useScrollReveal } from "../utils/useScrollReveal";
 import StayImage from "./StayImage";
@@ -54,6 +54,14 @@ export default function AboutKodaikanal() {
             aspectRatio="4 / 3"
             className="about-image"
           />
+          <div className="about-elevation-pill">
+            <Mountain
+              size={15}
+              className="about-elevation-icon"
+              aria-hidden="true"
+            />
+            <span>2,133m &middot; Western Ghats</span>
+          </div>
         </div>
 
         <div className="about-content">
@@ -61,7 +69,7 @@ export default function AboutKodaikanal() {
             THE KODAIKANAL EXPERIENCE
           </p>
           <h2 id={headingId} className="section-title">
-            Slow Mornings Above the Clouds
+            Slow Mornings <span className="title-accent">Above the Clouds</span>
           </h2>
           <p className="about-lead">
             Tucked across Kodaikanal&apos;s quieter ridges—from Mannavanur meadows

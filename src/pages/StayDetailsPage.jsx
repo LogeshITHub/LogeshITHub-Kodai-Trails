@@ -67,7 +67,7 @@ export default function StayDetailsPage() {
                   CONTINUE EXPLORING
                 </p>
                 <h2 id={relatedHeadingId} className="section-title">
-                  More Stays in Kodaikanal
+                  More Stays <span className="title-accent">in Kodaikanal</span>
                 </h2>
               </div>
 

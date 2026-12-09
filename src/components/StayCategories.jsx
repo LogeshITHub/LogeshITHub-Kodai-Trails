@@ -55,7 +55,7 @@ export default function StayCategories({ stays, activeType, onSelectType }) {
         <div className="section-heading-group">
           <p className="section-eyebrow">CURATED STAYS</p>
           <h2 id={headingId} className="section-title">
-            Choose Your Way to Unwind
+            Choose Your Way <span className="title-accent">to Unwind</span>
           </h2>
         </div>
 

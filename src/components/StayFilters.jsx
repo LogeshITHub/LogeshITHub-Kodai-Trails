@@ -137,6 +137,7 @@ export default function StayFilters({
             <input
               id={searchId}
               type="search"
+              data-stay-search-input="true"
               className="filter-input"
               placeholder="Name, area, or vibe..."
               value={searchDraft}

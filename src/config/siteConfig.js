@@ -15,9 +15,9 @@ export const siteConfig = {
     subtitle:
       'Handpicked canvas tent stays and quiet timber houses nestled across Kodaikanal’s pine ridges, shola valleys, and mist-wrapped slopes.',
     backgroundImage:
-      'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1600&q=80',
+      'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1800&q=85',
     backgroundAlt:
-      'Misty mountain ridges rising above pine forests at dawn in the Western Ghats',
+      'Golden morning mist drifting over forested hills in Kodaikanal',
   },
   categories: {
     tent: {
@@ -44,8 +44,8 @@ export const siteConfig = {
   },
   about: {
     image:
-      'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=80',
-    alt: 'Low morning mist drifting through forested ridges in the hills',
-    imageAlt: 'Low morning mist drifting through forested ridges in the hills',
+      'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=80',
+    alt: 'Misty pine forest canopy in the Kodaikanal hills',
+    imageAlt: 'Misty pine forest canopy in the Kodaikanal hills',
   },
 }

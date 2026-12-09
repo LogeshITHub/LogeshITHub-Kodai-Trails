@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { Menu, Search, X } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { siteConfig } from "../config/siteConfig";
 import { useFocusTrap } from "../utils/useFocusTrap";
@@ -39,12 +39,22 @@ export default function Navbar() {
     return () => mediaQuery.removeEventListener("change", handleMediaChange);
   }, []);
 
+  const activeNavKey = useMemo(() => {
+    if (location.pathname !== "/") return null;
+    const params = new URLSearchParams(location.search);
+    const activeType = params.get("type");
+    if (activeType === "Tent Stay") return "tent";
+    if (activeType === "Wooden House") return "wooden";
+    if (location.hash === "#about") return "about";
+    return "home";
+  }, [location.pathname, location.search, location.hash]);
+
   function navigateHome() {
     closeDrawer();
     navigate("/", { state: { scrollToTop: Date.now() } });
   }
 
-  function navigateToSection(hash, search = "") {
+  function navigateToSection(hash, search = "", extraState = {}) {
     closeDrawer();
     navigate(
       {
@@ -52,13 +62,20 @@ export default function Navbar() {
         search,
         hash,
       },
-      { state: { scrollTrigger: Date.now() } }
+      { state: { scrollTrigger: Date.now(), ...extraState } }
     );
   }
 
   function handleExploreStays() {
     const preservedSearch = location.pathname === "/" ? location.search : "";
     navigateToSection("#explore-stays", preservedSearch);
+  }
+
+  function handleSearchShortcut() {
+    const preservedSearch = location.pathname === "/" ? location.search : "";
+    navigateToSection("#explore-stays", preservedSearch, {
+      focusSearch: Date.now(),
+    });
   }
 
   return (
@@ -73,17 +90,22 @@ export default function Navbar() {
           }}
         >
           <svg
-            viewBox="0 0 32 32"
+            viewBox="0 0 36 36"
             className="brand-mark"
             aria-hidden="true"
             focusable="false"
           >
-            <rect width="32" height="32" rx="6" fill="#263D32" />
+            <rect width="36" height="36" rx="10" fill="#263D32" />
+            <circle cx="25.5" cy="10.5" r="2.6" fill="#C5A46D" />
             <path
-              d="M5 24 L13 11 L18.5 19 L22 14 L27 24 Z"
+              d="M5 27 L13.5 14 L20 23 L23.5 17.5 L31 27 Z"
               fill="#F6F2E9"
+              opacity="0.92"
             />
-            <circle cx="22.5" cy="9.5" r="2.2" fill="#C5A46D" />
+            <path
+              d="M12.5 27 L18 19.5 L23.5 27 Z"
+              fill="#9E462C"
+            />
           </svg>
           <span className="brand-wordmark">{siteConfig.brand.name}</span>
         </Link>
@@ -91,14 +113,16 @@ export default function Navbar() {
         <nav className="nav-links" aria-label="Main navigation">
           <button
             type="button"
-            className="nav-link-btn"
+            className={`nav-link-btn${activeNavKey === "home" ? " is-active" : ""}`}
+            aria-current={activeNavKey === "home" ? "page" : undefined}
             onClick={navigateHome}
           >
             Home
           </button>
           <button
             type="button"
-            className="nav-link-btn"
+            className={`nav-link-btn${activeNavKey === "tent" ? " is-active" : ""}`}
+            aria-current={activeNavKey === "tent" ? "page" : undefined}
             onClick={() =>
               navigateToSection("#explore-stays", "?type=Tent+Stay")
             }
@@ -107,7 +131,8 @@ export default function Navbar() {
           </button>
           <button
             type="button"
-            className="nav-link-btn"
+            className={`nav-link-btn${activeNavKey === "wooden" ? " is-active" : ""}`}
+            aria-current={activeNavKey === "wooden" ? "page" : undefined}
             onClick={() =>
               navigateToSection("#explore-stays", "?type=Wooden+House")
             }
@@ -116,7 +141,8 @@ export default function Navbar() {
           </button>
           <button
             type="button"
-            className="nav-link-btn"
+            className={`nav-link-btn${activeNavKey === "about" ? " is-active" : ""}`}
+            aria-current={activeNavKey === "about" ? "page" : undefined}
             onClick={() => navigateToSection("#about", "")}
           >
             About
@@ -124,6 +150,15 @@ export default function Navbar() {
         </nav>
 
         <div className="nav-actions">
+          <button
+            type="button"
+            className="icon-btn nav-search-btn"
+            aria-label="Search Kodaikanal stays"
+            onClick={handleSearchShortcut}
+          >
+            <Search size={18} aria-hidden="true" />
+          </button>
+
           <button
             type="button"
             className="btn btn--primary nav-cta"
@@ -181,14 +216,16 @@ export default function Navbar() {
             <nav className="nav-drawer-links" aria-label="Mobile navigation">
               <button
                 type="button"
-                className="nav-drawer-link"
+                className={`nav-drawer-link${activeNavKey === "home" ? " is-active" : ""}`}
+                aria-current={activeNavKey === "home" ? "page" : undefined}
                 onClick={navigateHome}
               >
                 Home
               </button>
               <button
                 type="button"
-                className="nav-drawer-link"
+                className={`nav-drawer-link${activeNavKey === "tent" ? " is-active" : ""}`}
+                aria-current={activeNavKey === "tent" ? "page" : undefined}
                 onClick={() =>
                   navigateToSection("#explore-stays", "?type=Tent+Stay")
                 }
@@ -197,7 +234,8 @@ export default function Navbar() {
               </button>
               <button
                 type="button"
-                className="nav-drawer-link"
+                className={`nav-drawer-link${activeNavKey === "wooden" ? " is-active" : ""}`}
+                aria-current={activeNavKey === "wooden" ? "page" : undefined}
                 onClick={() =>
                   navigateToSection("#explore-stays", "?type=Wooden+House")
                 }
@@ -206,7 +244,8 @@ export default function Navbar() {
               </button>
               <button
                 type="button"
-                className="nav-drawer-link"
+                className={`nav-drawer-link${activeNavKey === "about" ? " is-active" : ""}`}
+                aria-current={activeNavKey === "about" ? "page" : undefined}
                 onClick={() => navigateToSection("#about", "")}
               >
                 About

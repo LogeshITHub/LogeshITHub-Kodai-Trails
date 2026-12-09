@@ -55,6 +55,30 @@ export default function HomePage() {
 
   useEffect(() => {
     const hash = location.hash;
+    const shouldFocusSearch = Boolean(location.state?.focusSearch);
+
+    if (shouldFocusSearch) {
+      const isDesktop =
+        typeof window !== "undefined" &&
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(min-width: 1024px)").matches;
+
+      if (!isDesktop) {
+        setIsMobileFiltersOpen(true);
+      }
+
+      window.requestAnimationFrame(() => {
+        scrollToSection("explore-stays");
+        window.setTimeout(() => {
+          const searchInput = document.querySelector("[data-stay-search-input]");
+          if (searchInput && typeof searchInput.focus === "function") {
+            searchInput.focus({ preventScroll: true });
+          }
+        }, isDesktop ? 60 : 260);
+      });
+      return;
+    }
+
     if (!hash) return;
     const id = hash.replace(/^#/, "");
     if (id === "explore-stays" || id === "about") {
@@ -118,6 +142,32 @@ export default function HomePage() {
   const handleSelectCategoryType = useCallback(
     (stayType) => {
       const nextFilters = { ...filters, stayType };
+      setSearchParams(serializeFiltersToSearchParams(nextFilters));
+      window.requestAnimationFrame(() => {
+        scrollToSection("explore-stays");
+      });
+    },
+    [filters, setSearchParams]
+  );
+
+  const handleSelectHeroMood = useCallback(
+    (mood) => {
+      let nextFilters = filters;
+      if (mood.kind === "reset") {
+        nextFilters = { ...filters, stayType: "All", scenicTags: [] };
+      } else if (mood.kind === "type") {
+        nextFilters = { ...filters, stayType: mood.value };
+      } else if (mood.kind === "tag") {
+        const currentTags = Array.isArray(filters.scenicTags)
+          ? filters.scenicTags
+          : [];
+        const exists = currentTags.includes(mood.value);
+        const nextTags = exists
+          ? currentTags.filter((tag) => tag !== mood.value)
+          : [...currentTags, mood.value];
+        nextFilters = { ...filters, scenicTags: nextTags };
+      }
+
       setSearchParams(serializeFiltersToSearchParams(nextFilters));
       window.requestAnimationFrame(() => {
         scrollToSection("explore-stays");
@@ -192,7 +242,11 @@ export default function HomePage() {
       <Navbar />
 
       <main>
-        <Hero filters={filters} onApplyQuickSearch={handleApplyQuickSearch} />
+        <Hero
+          filters={filters}
+          onApplyQuickSearch={handleApplyQuickSearch}
+          onSelectHeroMood={handleSelectHeroMood}
+        />
 
         <StayCategories
           stays={STAYS}
@@ -212,7 +266,7 @@ export default function HomePage() {
                   CURATED COLLECTION
                 </p>
                 <h2 id={exploreHeadingId} className="section-title">
-                  Explore Kodaikanal Stays
+                  Explore Kodaikanal <span className="title-accent">Stays</span>
                 </h2>
                 <p className="explore-count" aria-live="polite">
                   Showing {filteredStays.length} of {STAYS.length}{" "}
