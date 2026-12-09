@@ -46,6 +46,7 @@ export default function Navbar() {
     if (activeType === "Tent Stay") return "tent";
     if (activeType === "Wooden House") return "wooden";
     if (location.hash === "#about") return "about";
+    if (location.hash === "#reviews") return "reviews";
     return "home";
   }, [location.pathname, location.search, location.hash]);
 
@@ -146,6 +147,14 @@ export default function Navbar() {
             onClick={() => navigateToSection("#about", "")}
           >
             About
+          </button>
+          <button
+            type="button"
+            className={`nav-link-btn${activeNavKey === "reviews" ? " is-active" : ""}`}
+            aria-current={activeNavKey === "reviews" ? "page" : undefined}
+            onClick={() => navigateToSection("#reviews", "")}
+          >
+            Reviews
           </button>
         </nav>
 
@@ -249,6 +258,14 @@ export default function Navbar() {
                 onClick={() => navigateToSection("#about", "")}
               >
                 About
+              </button>
+              <button
+                type="button"
+                className={`nav-drawer-link${activeNavKey === "reviews" ? " is-active" : ""}`}
+                aria-current={activeNavKey === "reviews" ? "page" : undefined}
+                onClick={() => navigateToSection("#reviews", "")}
+              >
+                Reviews
               </button>
             </nav>
 

@@ -4,9 +4,10 @@ import {
   Flame,
   Home,
   Mountain,
+  Pause,
+  Play,
   Plus,
   Search,
-  Sun,
   Tent,
   Trees,
   X,
@@ -23,14 +24,48 @@ import StayImage from "./StayImage";
 
 const PRESET_BUDGETS = ["3000", "4000", "5000", "7500"];
 
+const HERO_STAGES = [
+  {
+    key: "hero",
+    image: siteConfig.hero.backgroundImage,
+    alt:
+      siteConfig.hero.backgroundAlt ||
+      siteConfig.hero.alt ||
+      "Golden morning mist drifting over forested hills in Kodaikanal",
+  },
+  {
+    key: "tent",
+    image: siteConfig.categories.tent.image,
+    alt:
+      siteConfig.categories.tent.alt ||
+      "Canvas bell tent pitched under towering pine trees at twilight",
+  },
+  {
+    key: "wooden",
+    image: siteConfig.categories.wooden.image,
+    alt:
+      siteConfig.categories.wooden.alt ||
+      "Warm timber cottage nestled amidst dense evergreen mountain woods",
+  },
+];
+
 const HERO_MOODS = [
-  { id: "all", label: "All Stays", kind: "reset", icon: Trees },
+  {
+    id: "all",
+    label: "All Stays",
+    kind: "reset",
+    icon: Trees,
+    stageKey: "hero",
+    badgeLabel: "MISTY HILLS · KODAIKANAL",
+  },
   {
     id: "tent",
     label: "Tent Stays",
     kind: "type",
     value: "Tent Stay",
     icon: Tent,
+    stageKey: "tent",
+    badgeLabel: "PINE RIDGES · TENT STAYS",
   },
   {
     id: "wooden",
@@ -38,6 +73,8 @@ const HERO_MOODS = [
     kind: "type",
     value: "Wooden House",
     icon: Home,
+    stageKey: "wooden",
+    badgeLabel: "SHOLA VALLEYS · WOODEN HOUSES",
   },
   {
     id: "campfire",
@@ -45,6 +82,8 @@ const HERO_MOODS = [
     kind: "tag",
     value: "Campfire",
     icon: Flame,
+    stageKey: "tent",
+    badgeLabel: "TWILIGHT FIRES · CAMPFIRE",
   },
   {
     id: "mountain",
@@ -52,6 +91,8 @@ const HERO_MOODS = [
     kind: "tag",
     value: "Mountain View",
     icon: Mountain,
+    stageKey: "hero",
+    badgeLabel: "VALLEY VISTAS · MOUNTAIN VIEW",
   },
 ];
 
@@ -70,7 +111,17 @@ export default function Hero({ filters, onApplyQuickSearch, onSelectHeroMood }) 
   const [minGuests, setMinGuests] = useState(filters.minGuests);
   const [maxPrice, setMaxPrice] = useState(filters.maxPrice);
   const [isQuickSearchOpen, setIsQuickSearchOpen] = useState(false);
+  const [previewMoodId, setPreviewMoodId] = useState(null);
+  const [isMotionPlaying, setIsMotionPlaying] = useState(true);
 
+  const heroRef = useRef(null);
+  const mediaInnerRef = useRef(null);
+  const mediaMotionRef = useRef(null);
+  const mistOneRef = useRef(null);
+  const mistTwoRef = useRef(null);
+  const pointerTargetRef = useRef({ x: 0, y: 0 });
+  const pointerCurrentRef = useRef({ x: 0, y: 0 });
+  const motionElapsedMsRef = useRef(0);
   const quickFinderRef = useRef(null);
   const triggerRef = useRef(null);
 
@@ -112,6 +163,172 @@ export default function Hero({ filters, onApplyQuickSearch, onSelectHeroMood }) 
       document.removeEventListener("pointerdown", handlePointerDown);
     };
   }, [isQuickSearchOpen]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+
+    const mediaInner = mediaInnerRef.current;
+    if (!mediaInner) return undefined;
+
+    const motionQuery =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-reduced-motion: reduce)")
+        : null;
+
+    if (motionQuery?.matches) {
+      mediaInner.style.setProperty("--hero-scroll-y", "0px");
+      return undefined;
+    }
+
+    let rafId = 0;
+
+    function updateParallax() {
+      rafId = 0;
+      const heroHeight = heroRef.current?.offsetHeight || 720;
+      const scrollY = Math.min(Math.max(window.scrollY || 0, 0), heroHeight);
+      const offset = Math.min(Math.round(scrollY * 0.12 * 10) / 10, 44);
+      mediaInner.style.setProperty("--hero-scroll-y", `${offset}px`);
+    }
+
+    function handleScroll() {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(updateParallax);
+    }
+
+    function handleMotionChange(event) {
+      if (event.matches) {
+        if (rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        mediaInner.style.setProperty("--hero-scroll-y", "0px");
+        window.removeEventListener("scroll", handleScroll);
+      } else {
+        updateParallax();
+        window.addEventListener("scroll", handleScroll, { passive: true });
+      }
+    }
+
+    updateParallax();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    motionQuery?.addEventListener?.("change", handleMotionChange);
+
+    return () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+      }
+      window.removeEventListener("scroll", handleScroll);
+      motionQuery?.removeEventListener?.("change", handleMotionChange);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+
+    const hero = heroRef.current;
+    if (!hero) return undefined;
+
+    function handlePointerMove(event) {
+      if (event.pointerType === "touch") return;
+      const rect = hero.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const normX = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+      const normY = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+      pointerTargetRef.current = {
+        x: Math.max(-1, Math.min(1, normX)) * 10,
+        y: Math.max(-1, Math.min(1, normY)) * 10,
+      };
+    }
+
+    function handlePointerLeave() {
+      pointerTargetRef.current = { x: 0, y: 0 };
+    }
+
+    hero.addEventListener("pointermove", handlePointerMove);
+    hero.addEventListener("pointerleave", handlePointerLeave);
+    return () => {
+      hero.removeEventListener("pointermove", handlePointerMove);
+      hero.removeEventListener("pointerleave", handlePointerLeave);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+
+    const mediaMotion = mediaMotionRef.current;
+    const mistOne = mistOneRef.current;
+    const mistTwo = mistTwoRef.current;
+
+    function renderFrame(elapsedMs) {
+      const t = elapsedMs / 1000;
+      const cycle = (t / 11) * Math.PI * 2;
+
+      const scale = 1.09 + 0.05 * Math.sin(cycle);
+      const panX = 2.2 * Math.sin(cycle * 0.85 + 0.3);
+      const panY = 1.2 * Math.sin(cycle * 1.15 - 0.5);
+      const px = pointerCurrentRef.current.x;
+      const py = pointerCurrentRef.current.y;
+
+      if (mediaMotion) {
+        mediaMotion.style.transform = `translate3d(calc(${panX.toFixed(3)}% + ${px.toFixed(2)}px), calc(${panY.toFixed(3)}% + ${py.toFixed(2)}px), 0) scale(${scale.toFixed(4)})`;
+      }
+
+      if (mistOne) {
+        const mistOneX = 5 * Math.sin(t * ((Math.PI * 2) / 13) + 0.4);
+        const mistOneY = 2.8 * Math.cos(t * ((Math.PI * 2) / 16));
+        const mistOneScale = 1.035 + 0.035 * Math.sin(t * ((Math.PI * 2) / 19));
+        const mistOneOpacity =
+          0.75 + 0.2 * Math.sin(t * ((Math.PI * 2) / 11) + 0.6);
+        mistOne.style.transform = `translate3d(${mistOneX.toFixed(2)}%, ${mistOneY.toFixed(2)}%, 0) scale(${mistOneScale.toFixed(4)})`;
+        mistOne.style.opacity = mistOneOpacity.toFixed(3);
+      }
+
+      if (mistTwo) {
+        const mistTwoX = -5 * Math.sin(t * ((Math.PI * 2) / 15) + 1.2);
+        const mistTwoY = 2.6 * Math.sin(t * ((Math.PI * 2) / 12) + 2.1);
+        const mistTwoScale = 1.02 + 0.04 * Math.cos(t * ((Math.PI * 2) / 17));
+        const mistTwoOpacity =
+          0.75 - 0.2 * Math.cos(t * ((Math.PI * 2) / 14));
+        mistTwo.style.transform = `translate3d(${mistTwoX.toFixed(2)}%, ${mistTwoY.toFixed(2)}%, 0) scale(${mistTwoScale.toFixed(4)})`;
+        mistTwo.style.opacity = mistTwoOpacity.toFixed(3);
+      }
+    }
+
+    renderFrame(motionElapsedMsRef.current);
+
+    if (!isMotionPlaying) {
+      return undefined;
+    }
+
+    let rafId = 0;
+    let lastTimestamp = null;
+
+    function tick(now) {
+      if (lastTimestamp === null) {
+        lastTimestamp = now;
+      }
+      const deltaMs = Math.min(Math.max(now - lastTimestamp, 0), 100);
+      lastTimestamp = now;
+
+      motionElapsedMsRef.current += deltaMs;
+
+      const lerpAlpha = 1 - Math.exp(-(deltaMs / 1000) * 6);
+      pointerCurrentRef.current.x +=
+        (pointerTargetRef.current.x - pointerCurrentRef.current.x) * lerpAlpha;
+      pointerCurrentRef.current.y +=
+        (pointerTargetRef.current.y - pointerCurrentRef.current.y) * lerpAlpha;
+
+      renderFrame(motionElapsedMsRef.current);
+      rafId = window.requestAnimationFrame(tick);
+    }
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
+  }, [isMotionPlaying]);
 
   const budgetOptions = useMemo(() => {
     const list = PRESET_BUDGETS.map((val) => ({
@@ -187,30 +404,87 @@ export default function Hero({ filters, onApplyQuickSearch, onSelectHeroMood }) 
     return false;
   }
 
+  const activeMood =
+    HERO_MOODS.find((mood) => mood.id !== "all" && isMoodActive(mood)) ||
+    HERO_MOODS[0];
+  const previewMood = previewMoodId
+    ? HERO_MOODS.find((mood) => mood.id === previewMoodId)
+    : null;
+  const displayMood = previewMood || activeMood;
+  const activeStageKey = displayMood.stageKey;
+  const activeBadgeLabel = displayMood.badgeLabel;
+
   return (
-    <section className="hero" aria-labelledby={headingId}>
+    <section ref={heroRef} className="hero" aria-labelledby={headingId}>
       <div className="hero-media">
-        <StayImage
-          src={siteConfig.hero.backgroundImage}
-          alt={
-            siteConfig.hero.backgroundAlt ||
-            siteConfig.hero.alt ||
-            "Golden morning mist drifting over forested hills in Kodaikanal"
-          }
-          eager
-          className="hero-bg-image"
+        <div ref={mediaInnerRef} className="hero-media-inner">
+          <div ref={mediaMotionRef} className="hero-media-motion">
+            {HERO_STAGES.map((stage) => {
+              const isActive = stage.key === activeStageKey;
+              return (
+                <div
+                  key={stage.key}
+                  className={`hero-stage-layer${isActive ? " is-active" : ""}`}
+                  aria-hidden={!isActive}
+                >
+                  <StayImage
+                    src={stage.image}
+                    alt={stage.alt}
+                    eager={stage.key === "hero"}
+                    className="hero-bg-image"
+                  />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        <div
+          ref={mistOneRef}
+          className="hero-mist hero-mist--one"
+          aria-hidden="true"
+        />
+        <div
+          ref={mistTwoRef}
+          className="hero-mist hero-mist--two"
+          aria-hidden="true"
         />
         <div className="hero-scrim" aria-hidden="true" />
         <div className="hero-photo-badge">
           <span className="hero-photo-badge-dot" aria-hidden="true" />
-          <span>MISTY HILLS &middot; KODAIKANAL</span>
+          <span key={activeBadgeLabel} className="hero-photo-badge-label">
+            {activeBadgeLabel}
+          </span>
+          <div className="hero-photo-controls">
+            <button
+              type="button"
+              className="hero-motion-toggle"
+              aria-label={
+                isMotionPlaying
+                  ? "Pause background motion"
+                  : "Play background motion"
+              }
+              aria-pressed={!isMotionPlaying}
+              title={
+                isMotionPlaying
+                  ? "Pause background motion"
+                  : "Play background motion"
+              }
+              onClick={() => setIsMotionPlaying((prev) => !prev)}
+            >
+              {isMotionPlaying ? (
+                <Pause size={12} aria-hidden="true" />
+              ) : (
+                <Play size={12} aria-hidden="true" />
+              )}
+            </button>
+          </div>
         </div>
       </div>
 
       <div className="container hero-content">
         <div className="hero-editorial-col">
           <p className="hero-eyebrow-pill">
-            <Sun size={14} className="hero-eyebrow-icon" aria-hidden="true" />
+            <span className="hero-eyebrow-dot" aria-hidden="true" />
             <span>{siteConfig.hero.eyebrow}</span>
           </p>
 
@@ -261,6 +535,12 @@ export default function Hero({ filters, onApplyQuickSearch, onSelectHeroMood }) 
               className="hero-mood-pills"
               role="group"
               aria-label="Quick stay and scenery filters"
+              onMouseLeave={() => setPreviewMoodId(null)}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) {
+                  setPreviewMoodId(null);
+                }
+              }}
             >
               {HERO_MOODS.map((mood) => {
                 const active = isMoodActive(mood);
@@ -271,6 +551,8 @@ export default function Hero({ filters, onApplyQuickSearch, onSelectHeroMood }) 
                     type="button"
                     className={`hero-mood-pill${active ? " is-active" : ""}`}
                     aria-pressed={active}
+                    onMouseEnter={() => setPreviewMoodId(mood.id)}
+                    onFocus={() => setPreviewMoodId(mood.id)}
                     onClick={() => handleMoodClick(mood)}
                   >
                     <Icon
@@ -400,9 +682,10 @@ export default function Hero({ filters, onApplyQuickSearch, onSelectHeroMood }) 
             aria-controls={quickSearchId}
             onClick={() => setIsQuickSearchOpen((prev) => !prev)}
           >
+            <span className="hero-quick-dot" aria-hidden="true" />
             <span className="hero-quick-trigger-label">Quick Stay Finder</span>
             <span className="hero-quick-trigger-badge" aria-hidden="true">
-              {isQuickSearchOpen ? <X size={15} /> : <Plus size={15} />}
+              <Plus size={15} className="hero-quick-trigger-icon" />
             </span>
           </button>
         </div>

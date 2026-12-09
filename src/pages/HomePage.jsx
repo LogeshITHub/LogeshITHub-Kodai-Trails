@@ -3,6 +3,7 @@ import { SlidersHorizontal, X } from "lucide-react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import AboutKodaikanal from "../components/AboutKodaikanal";
 import Footer from "../components/Footer";
+import GuestReviews from "../components/GuestReviews";
 import Hero from "../components/Hero";
 import Navbar from "../components/Navbar";
 import StayCategories from "../components/StayCategories";
@@ -81,7 +82,7 @@ export default function HomePage() {
 
     if (!hash) return;
     const id = hash.replace(/^#/, "");
-    if (id === "explore-stays" || id === "about") {
+    if (id === "explore-stays" || id === "about" || id === "reviews") {
       window.requestAnimationFrame(() => {
         scrollToSection(id);
       });
@@ -366,6 +367,8 @@ export default function HomePage() {
         </section>
 
         <AboutKodaikanal />
+
+        <GuestReviews />
       </main>
 
       <Footer />
