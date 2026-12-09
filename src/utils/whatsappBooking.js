@@ -65,3 +65,67 @@ export function buildWhatsAppUrl(
     message,
   }
 }
+
+export function formatPhoneDisplay(raw = siteConfig.booking.whatsappNumber) {
+  const normalized = normalizeWhatsAppNumber(raw)
+  if (!normalized) return null
+  if (normalized.startsWith('91') && normalized.length === 12) {
+    return `+91 ${normalized.slice(2, 7)} ${normalized.slice(7)}`
+  }
+  return `+${normalized}`
+}
+
+export function buildEstimateInquiryMessage({
+  stay,
+  nights,
+  guests,
+  addOns = [],
+  estimatedTotal,
+}) {
+  const safeNights = Math.max(1, Number(nights) || 1)
+  const safeGuests = Math.max(1, Number(guests) || 1)
+  const nightLabel = safeNights === 1 ? 'night' : 'nights'
+  const addOnList = Array.isArray(addOns) && addOns.length > 0 ? addOns.join(', ') : 'None'
+  const totalText = formatINR(estimatedTotal)
+
+  if (!stay) {
+    return [
+      "Hi! I'd like to inquire about stay availability in Kodaikanal.",
+      `Duration: ${safeNights} ${nightLabel}, Guests: ${safeGuests}.`,
+      `Optional add-ons: ${addOnList}.`,
+      `Estimated total: ${totalText} (indicative estimate).`,
+      'Please share availability and final tariff details.',
+    ].join('\n')
+  }
+
+  return [
+    `Hi! I'd like to inquire about ${stay.name} (${stay.type} in ${stay.location}, Kodaikanal).`,
+    `Duration: ${safeNights} ${nightLabel}.`,
+    `Guests: ${safeGuests} (max capacity: ${stay.maxGuests}).`,
+    `Optional add-ons: ${addOnList}.`,
+    `Estimated total: ${totalText} (indicative estimate).`,
+    'Please share availability and final booking details.',
+  ].join('\n')
+}
+
+export function buildEstimateWhatsAppUrl(
+  estimateDetails,
+  whatsappNumber = siteConfig.booking.whatsappNumber,
+) {
+  const normalized = normalizeWhatsAppNumber(whatsappNumber)
+  const message = buildEstimateInquiryMessage(estimateDetails)
+
+  if (!normalized) {
+    return {
+      configured: false,
+      url: null,
+      message,
+    }
+  }
+
+  return {
+    configured: true,
+    url: `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`,
+    message,
+  }
+}

@@ -40,12 +40,12 @@ export default function Navbar() {
   }, []);
 
   const activeNavKey = useMemo(() => {
+    if (location.pathname === "/contact") return "contact";
     if (location.pathname !== "/") return null;
     const params = new URLSearchParams(location.search);
     const activeType = params.get("type");
     if (activeType === "Tent Stay") return "tent";
     if (activeType === "Wooden House") return "wooden";
-    if (location.hash === "#about") return "about";
     if (location.hash === "#reviews") return "reviews";
     return "home";
   }, [location.pathname, location.search, location.hash]);
@@ -53,6 +53,11 @@ export default function Navbar() {
   function navigateHome() {
     closeDrawer();
     navigate("/", { state: { scrollToTop: Date.now() } });
+  }
+
+  function navigateContact() {
+    closeDrawer();
+    navigate("/contact", { state: { scrollToTop: Date.now() } });
   }
 
   function navigateToSection(hash, search = "", extraState = {}) {
@@ -142,19 +147,19 @@ export default function Navbar() {
           </button>
           <button
             type="button"
-            className={`nav-link-btn${activeNavKey === "about" ? " is-active" : ""}`}
-            aria-current={activeNavKey === "about" ? "page" : undefined}
-            onClick={() => navigateToSection("#about", "")}
-          >
-            About
-          </button>
-          <button
-            type="button"
             className={`nav-link-btn${activeNavKey === "reviews" ? " is-active" : ""}`}
             aria-current={activeNavKey === "reviews" ? "page" : undefined}
             onClick={() => navigateToSection("#reviews", "")}
           >
             Reviews
+          </button>
+          <button
+            type="button"
+            className={`nav-link-btn${activeNavKey === "contact" ? " is-active" : ""}`}
+            aria-current={activeNavKey === "contact" ? "page" : undefined}
+            onClick={navigateContact}
+          >
+            Contact
           </button>
         </nav>
 
@@ -253,19 +258,19 @@ export default function Navbar() {
               </button>
               <button
                 type="button"
-                className={`nav-drawer-link${activeNavKey === "about" ? " is-active" : ""}`}
-                aria-current={activeNavKey === "about" ? "page" : undefined}
-                onClick={() => navigateToSection("#about", "")}
-              >
-                About
-              </button>
-              <button
-                type="button"
                 className={`nav-drawer-link${activeNavKey === "reviews" ? " is-active" : ""}`}
                 aria-current={activeNavKey === "reviews" ? "page" : undefined}
                 onClick={() => navigateToSection("#reviews", "")}
               >
                 Reviews
+              </button>
+              <button
+                type="button"
+                className={`nav-drawer-link${activeNavKey === "contact" ? " is-active" : ""}`}
+                aria-current={activeNavKey === "contact" ? "page" : undefined}
+                onClick={navigateContact}
+              >
+                Contact
               </button>
             </nav>
 

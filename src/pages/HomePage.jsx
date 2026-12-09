@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { SlidersHorizontal, X } from "lucide-react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import AboutKodaikanal from "../components/AboutKodaikanal";
+import DaysOnTheStay from "../components/DaysOnTheStay";
 import Footer from "../components/Footer";
 import GuestReviews from "../components/GuestReviews";
 import Hero from "../components/Hero";
@@ -82,7 +83,12 @@ export default function HomePage() {
 
     if (!hash) return;
     const id = hash.replace(/^#/, "");
-    if (id === "explore-stays" || id === "about" || id === "reviews") {
+    if (
+      id === "explore-stays" ||
+      id === "days-on-the-stay" ||
+      id === "about" ||
+      id === "reviews"
+    ) {
       window.requestAnimationFrame(() => {
         scrollToSection(id);
       });
@@ -365,6 +371,8 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        <DaysOnTheStay />
 
         <AboutKodaikanal />
 

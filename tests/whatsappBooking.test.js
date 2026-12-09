@@ -3,8 +3,11 @@ import assert from 'node:assert/strict'
 import { siteConfig } from '../src/config/siteConfig.js'
 import { STAYS } from '../src/data/stays.js'
 import {
+  buildEstimateInquiryMessage,
+  buildEstimateWhatsAppUrl,
   buildInquiryMessage,
   buildWhatsAppUrl,
+  formatPhoneDisplay,
   normalizeWhatsAppNumber,
 } from '../src/utils/whatsappBooking.js'
 
@@ -115,5 +118,52 @@ describe('buildWhatsAppUrl', () => {
     assert.ok(result.url.startsWith('https://wa.me/919876543210?text='))
     const parsedUrl = new URL(result.url)
     assert.equal(parsedUrl.searchParams.get('text'), result.message)
+  })
+})
+
+describe('buildEstimateWhatsAppUrl & formatPhoneDisplay', () => {
+  it('formats configured Indian phone numbers cleanly', () => {
+    assert.equal(formatPhoneDisplay('+91 9597290640'), '+91 95972 90640')
+    assert.equal(formatPhoneDisplay('REPLACE_WITH_WHATSAPP_NUMBER'), null)
+  })
+
+  it('builds encoded estimate WhatsApp URL with stay, nights, guests, add-ons, and INR total', () => {
+    const stay = STAYS[0]
+    const result = buildEstimateWhatsAppUrl({
+      stay,
+      nights: 2,
+      guests: 2,
+      addOns: ['Campfire Evening (+₹600)', 'Hill Breakfast Basket (+₹450/night)'],
+      estimatedTotal: 6700,
+    })
+
+    assert.equal(result.configured, true)
+    assert.ok(result.url.startsWith('https://wa.me/919597290640?text='))
+    const parsed = new URL(result.url)
+    const decodedText = parsed.searchParams.get('text')
+    assert.equal(decodedText, result.message)
+    assert.ok(decodedText.includes(stay.name))
+    assert.ok(decodedText.includes('2 nights'))
+    assert.ok(decodedText.includes('Guests: 2'))
+    assert.ok(decodedText.includes('Campfire Evening'))
+    assert.ok(decodedText.includes('₹6,700'))
+  })
+
+  it('returns unconfigured state when whatsapp number is invalid', () => {
+    const message = buildEstimateInquiryMessage({
+      stay: STAYS[4],
+      nights: 3,
+      guests: 4,
+      addOns: [],
+      estimatedTotal: 15600,
+    })
+    assert.ok(message.includes('None'))
+    const result = buildEstimateWhatsAppUrl(
+      { stay: STAYS[4], nights: 3, guests: 4, addOns: [], estimatedTotal: 15600 },
+      'invalid',
+    )
+    assert.equal(result.configured, false)
+    assert.equal(result.url, null)
+    assert.equal(result.message, message)
   })
 })
