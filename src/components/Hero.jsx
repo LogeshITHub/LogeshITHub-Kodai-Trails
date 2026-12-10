@@ -195,12 +195,12 @@ export default function Hero({ filters, onApplyQuickSearch }) {
     const mistTwo = mistTwoRef.current;
 
     function renderFrame(elapsedMs) {
-      const t = elapsedMs / 1000;
+      const t = (elapsedMs / 1000) * 2.4;
       const cycle = (t / 11) * Math.PI * 2;
 
-      const scale = 1.09 + 0.05 * Math.sin(cycle);
-      const panX = 2.2 * Math.sin(cycle * 0.85 + 0.3);
-      const panY = 1.2 * Math.sin(cycle * 1.15 - 0.5);
+      const scale = 1.09 + 0.055 * Math.sin(cycle);
+      const panX = 3.2 * Math.sin(cycle * 0.85 + 0.3);
+      const panY = 1.6 * Math.sin(cycle * 1.15 - 0.5);
       const px = pointerCurrentRef.current.x;
       const py = pointerCurrentRef.current.y;
 
