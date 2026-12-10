@@ -24,7 +24,7 @@
   --radius-pill: 999px;
   --shadow-soft: 0 10px 28px rgba(36, 41, 35, 0.06);
   --shadow-elevated: 0 18px 42px rgba(36, 41, 35, 0.09);
-  --font-serif: "Playfair Display", Georgia, serif;
+  --font-serif: "Inter", system-ui, -apple-system, sans-serif;
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
 }
 
@@ -132,13 +132,13 @@ textarea {
   font-size: clamp(1.9rem, 3.2vw, 2.75rem);
   font-weight: 700;
   color: var(--color-charcoal);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.025em;
   line-height: 1.12;
 }
 
 .title-accent {
-  font-style: italic;
-  font-weight: 500;
+  font-style: normal;
+  font-weight: 700;
   color: var(--color-terracotta);
 }
 
@@ -2439,10 +2439,10 @@ textarea {
 }
 
 .days-tile-text {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 500;
-  font-size: 0.95rem;
+  font-family: var(--font-sans);
+  font-style: normal;
+  font-weight: 600;
+  font-size: 0.9375rem;
   line-height: 1.38;
   color: var(--color-charcoal);
 }
