@@ -85,8 +85,9 @@ export default function Navbar() {
   }
 
   return (
-    <header className="site-header">
-      <div className="container navbar-inner">
+    <>
+      <header className="site-header">
+        <div className="container navbar-inner">
         <Link
           to="/"
           className="brand-link"
@@ -194,6 +195,7 @@ export default function Navbar() {
           </button>
         </div>
       </div>
+      </header>
 
       {isMobileOpen && (
         <div
@@ -286,6 +288,6 @@ export default function Navbar() {
           </div>
         </div>
       )}
-    </header>
+    </>
   );
 }
