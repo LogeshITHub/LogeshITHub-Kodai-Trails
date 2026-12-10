@@ -1,4 +1,5 @@
-import { useId, useMemo } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useScrollReveal } from "../utils/useScrollReveal";
 import StayImage from "./StayImage";
 
@@ -33,6 +34,12 @@ const FEATURED_DESTINATIONS = [
     fallbackIndex: 3,
     imageIndex: 0,
   },
+  {
+    area: "Pallangi",
+    tagline: "Orchard valleys & timber porches",
+    fallbackIndex: 6,
+    imageIndex: 0,
+  },
 ];
 
 export default function PopularDestinations({
@@ -42,6 +49,9 @@ export default function PopularDestinations({
 }) {
   const headingId = useId();
   const { ref, isVisible } = useScrollReveal();
+  const trackRef = useRef(null);
+  const [canScrollPrev, setCanScrollPrev] = useState(false);
+  const [canScrollNext, setCanScrollNext] = useState(true);
 
   const destinationCards = useMemo(() => {
     return FEATURED_DESTINATIONS.map((dest) => {
@@ -61,6 +71,34 @@ export default function PopularDestinations({
     });
   }, [stays]);
 
+  const updateScrollButtons = useCallback(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const maxScrollLeft = el.scrollWidth - el.clientWidth;
+    setCanScrollPrev(el.scrollLeft > 4);
+    setCanScrollNext(maxScrollLeft > 4 && el.scrollLeft < maxScrollLeft - 4);
+  }, []);
+
+  useEffect(() => {
+    updateScrollButtons();
+    window.addEventListener("resize", updateScrollButtons);
+    return () => window.removeEventListener("resize", updateScrollButtons);
+  }, [updateScrollButtons, destinationCards.length]);
+
+  function handleScrollBy(direction) {
+    const el = trackRef.current;
+    if (!el) return;
+    const reduceMotion =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const step = Math.max(240, Math.round(el.clientWidth * 0.65));
+    el.scrollBy({
+      left: direction * step,
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
+  }
+
   return (
     <section
       ref={ref}
@@ -77,18 +115,53 @@ export default function PopularDestinations({
               Popular <span className="title-accent">destinations</span>
             </h2>
           </div>
-          {activeLocation && activeLocation !== "All" && (
-            <button
-              type="button"
-              className="btn btn--secondary btn--sm"
-              onClick={() => onSelectDestination("All")}
+
+          <div className="destinations-controls">
+            {activeLocation && activeLocation !== "All" && (
+              <button
+                type="button"
+                className="btn btn--secondary btn--sm"
+                onClick={() => onSelectDestination("All")}
+              >
+                Show All Areas
+              </button>
+            )}
+
+            <div
+              className="destinations-scroll-btns"
+              role="group"
+              aria-label="Scroll destinations"
             >
-              Show All Areas
-            </button>
-          )}
+              <button
+                type="button"
+                className="destinations-scroll-btn"
+                aria-label="Scroll destinations left"
+                disabled={!canScrollPrev}
+                onClick={() => handleScrollBy(-1)}
+              >
+                <ChevronLeft size={18} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="destinations-scroll-btn"
+                aria-label="Scroll destinations right"
+                disabled={!canScrollNext}
+                onClick={() => handleScrollBy(1)}
+              >
+                <ChevronRight size={18} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div className="destinations-grid">
+        <div
+          ref={trackRef}
+          className="destinations-grid"
+          role="region"
+          aria-label="Popular Kodaikanal destinations"
+          tabIndex={0}
+          onScroll={updateScrollButtons}
+        >
           {destinationCards.map((dest) => {
             const isActive = activeLocation === dest.area;
             return (
