@@ -1,24 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import {
-  ArrowRight,
-  Flame,
-  Home,
-  Mountain,
-  Pause,
-  Play,
-  Plus,
-  Search,
-  Tent,
-  Trees,
-  X,
-} from "lucide-react";
+import { ArrowRight, Pause, Play, Plus, Search, X } from "lucide-react";
 import { siteConfig } from "../config/siteConfig";
-import {
-  GUEST_FILTER_OPTIONS,
-  STAYS,
-  STAY_TYPES,
-  getUniqueLocations,
-} from "../data/stays";
+import { GUEST_FILTER_OPTIONS, STAY_TYPES } from "../data/stays";
 import { formatINR } from "../utils/filterStays";
 import StayImage from "./StayImage";
 
@@ -49,53 +32,6 @@ const HERO_STAGES = [
   },
 ];
 
-const HERO_MOODS = [
-  {
-    id: "all",
-    label: "All Stays",
-    kind: "reset",
-    icon: Trees,
-    stageKey: "hero",
-    badgeLabel: "MISTY HILLS · KODAIKANAL",
-  },
-  {
-    id: "tent",
-    label: "Tent Stays",
-    kind: "type",
-    value: "Tent Stay",
-    icon: Tent,
-    stageKey: "tent",
-    badgeLabel: "PINE RIDGES · TENT STAYS",
-  },
-  {
-    id: "wooden",
-    label: "Wooden Houses",
-    kind: "type",
-    value: "Wooden House",
-    icon: Home,
-    stageKey: "wooden",
-    badgeLabel: "SHOLA VALLEYS · WOODEN HOUSES",
-  },
-  {
-    id: "campfire",
-    label: "Campfire",
-    kind: "tag",
-    value: "Campfire",
-    icon: Flame,
-    stageKey: "tent",
-    badgeLabel: "TWILIGHT FIRES · CAMPFIRE",
-  },
-  {
-    id: "mountain",
-    label: "Mountain View",
-    kind: "tag",
-    value: "Mountain View",
-    icon: Mountain,
-    stageKey: "hero",
-    badgeLabel: "VALLEY VISTAS · MOUNTAIN VIEW",
-  },
-];
-
 function scrollToExploreSection() {
   const target = document.getElementById("explore-stays");
   if (!target) return;
@@ -106,12 +42,11 @@ function scrollToExploreSection() {
   target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
 }
 
-export default function Hero({ filters, onApplyQuickSearch, onSelectHeroMood }) {
+export default function Hero({ filters, onApplyQuickSearch }) {
   const [stayType, setStayType] = useState(filters.stayType);
   const [minGuests, setMinGuests] = useState(filters.minGuests);
   const [maxPrice, setMaxPrice] = useState(filters.maxPrice);
   const [isQuickSearchOpen, setIsQuickSearchOpen] = useState(false);
-  const [previewMoodId, setPreviewMoodId] = useState(null);
   const [isMotionPlaying, setIsMotionPlaying] = useState(true);
 
   const heroRef = useRef(null);
@@ -350,17 +285,6 @@ export default function Hero({ filters, onApplyQuickSearch, onSelectHeroMood }) 
     return list;
   }, [maxPrice]);
 
-  const heroStats = useMemo(() => {
-    const stayCount = STAYS.length;
-    const areaCount = getUniqueLocations(STAYS).length;
-    const minNightly = Math.min(...STAYS.map((stay) => stay.pricePerNight));
-    return [
-      { value: String(stayCount), label: "CURATED STAYS" },
-      { value: String(areaCount), label: "KODAIKANAL AREAS" },
-      { value: `${formatINR(minNightly)}+`, label: "NIGHTLY FROM" },
-    ];
-  }, []);
-
   function handleSubmit(event) {
     event.preventDefault();
     setIsQuickSearchOpen(false);
@@ -371,48 +295,26 @@ export default function Hero({ filters, onApplyQuickSearch, onSelectHeroMood }) 
     });
   }
 
-  function handleMoodClick(mood) {
-    if (onSelectHeroMood) {
-      onSelectHeroMood(mood);
-      return;
-    }
-    if (mood.kind === "type") {
-      onApplyQuickSearch({
-        stayType: mood.value,
-        minGuests: filters.minGuests,
-        maxPrice: filters.maxPrice,
-      });
-    } else if (mood.kind === "reset") {
-      onApplyQuickSearch({
-        stayType: "All",
-        minGuests: filters.minGuests,
-        maxPrice: filters.maxPrice,
-      });
-    }
+  function handleBrowseTentStays() {
+    onApplyQuickSearch({
+      stayType: "Tent Stay",
+      minGuests: filters.minGuests,
+      maxPrice: filters.maxPrice,
+    });
   }
 
-  function isMoodActive(mood) {
-    if (mood.kind === "reset") {
-      return filters.stayType === "All" && filters.scenicTags.length === 0;
-    }
-    if (mood.kind === "type") {
-      return filters.stayType === mood.value;
-    }
-    if (mood.kind === "tag") {
-      return filters.scenicTags.includes(mood.value);
-    }
-    return false;
-  }
-
-  const activeMood =
-    HERO_MOODS.find((mood) => mood.id !== "all" && isMoodActive(mood)) ||
-    HERO_MOODS[0];
-  const previewMood = previewMoodId
-    ? HERO_MOODS.find((mood) => mood.id === previewMoodId)
-    : null;
-  const displayMood = previewMood || activeMood;
-  const activeStageKey = displayMood.stageKey;
-  const activeBadgeLabel = displayMood.badgeLabel;
+  const activeStageKey =
+    filters.stayType === "Tent Stay"
+      ? "tent"
+      : filters.stayType === "Wooden House"
+        ? "wooden"
+        : "hero";
+  const activeBadgeLabel =
+    filters.stayType === "Tent Stay"
+      ? "PINE RIDGES · TENT STAYS"
+      : filters.stayType === "Wooden House"
+        ? "SHOLA VALLEYS · WOODEN HOUSES"
+        : "MISTY HILLS · KODAIKANAL";
 
   return (
     <section ref={heroRef} className="hero" aria-labelledby={headingId}>
@@ -513,70 +415,11 @@ export default function Hero({ filters, onApplyQuickSearch, onSelectHeroMood }) 
             <button
               type="button"
               className="hero-arrow-link"
-              onClick={() =>
-                handleMoodClick({
-                  id: "tent",
-                  label: "Tent Stays",
-                  kind: "type",
-                  value: "Tent Stay",
-                })
-              }
+              onClick={handleBrowseTentStays}
             >
               <span>Browse Tent Stays</span>
               <ArrowRight size={16} aria-hidden="true" />
             </button>
-          </div>
-
-          <div className="hero-mood-strip">
-            <span className="hero-mood-label">
-              DISCOVER BY STAY &amp; SCENERY
-            </span>
-            <div
-              className="hero-mood-pills"
-              role="group"
-              aria-label="Quick stay and scenery filters"
-              onMouseLeave={() => setPreviewMoodId(null)}
-              onBlur={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget)) {
-                  setPreviewMoodId(null);
-                }
-              }}
-            >
-              {HERO_MOODS.map((mood) => {
-                const active = isMoodActive(mood);
-                const Icon = mood.icon;
-                return (
-                  <button
-                    key={mood.id}
-                    type="button"
-                    className={`hero-mood-pill${active ? " is-active" : ""}`}
-                    aria-pressed={active}
-                    onMouseEnter={() => setPreviewMoodId(mood.id)}
-                    onFocus={() => setPreviewMoodId(mood.id)}
-                    onClick={() => handleMoodClick(mood)}
-                  >
-                    <Icon
-                      size={14}
-                      className="hero-mood-pill-icon"
-                      aria-hidden="true"
-                    />
-                    <span>{mood.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div
-            className="hero-stats"
-            aria-label="Kodaikanal stay collection summary"
-          >
-            {heroStats.map((stat) => (
-              <div key={stat.label} className="hero-stat-item">
-                <span className="hero-stat-value">{stat.value}</span>
-                <span className="hero-stat-label">{stat.label}</span>
-              </div>
-            ))}
           </div>
         </div>
 

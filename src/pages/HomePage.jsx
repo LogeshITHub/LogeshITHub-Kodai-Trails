@@ -157,32 +157,6 @@ export default function HomePage() {
     [filters, setSearchParams]
   );
 
-  const handleSelectHeroMood = useCallback(
-    (mood) => {
-      let nextFilters = filters;
-      if (mood.kind === "reset") {
-        nextFilters = { ...filters, stayType: "All", scenicTags: [] };
-      } else if (mood.kind === "type") {
-        nextFilters = { ...filters, stayType: mood.value };
-      } else if (mood.kind === "tag") {
-        const currentTags = Array.isArray(filters.scenicTags)
-          ? filters.scenicTags
-          : [];
-        const exists = currentTags.includes(mood.value);
-        const nextTags = exists
-          ? currentTags.filter((tag) => tag !== mood.value)
-          : [...currentTags, mood.value];
-        nextFilters = { ...filters, scenicTags: nextTags };
-      }
-
-      setSearchParams(serializeFiltersToSearchParams(nextFilters));
-      window.requestAnimationFrame(() => {
-        scrollToSection("explore-stays");
-      });
-    },
-    [filters, setSearchParams]
-  );
-
   const activeChips = useMemo(() => {
     const chips = [];
     if (filters.searchQuery) {
@@ -252,7 +226,6 @@ export default function HomePage() {
         <Hero
           filters={filters}
           onApplyQuickSearch={handleApplyQuickSearch}
-          onSelectHeroMood={handleSelectHeroMood}
         />
 
         <PopularDestinations
