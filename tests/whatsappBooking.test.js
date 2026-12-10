@@ -166,4 +166,20 @@ describe('buildEstimateWhatsAppUrl & formatPhoneDisplay', () => {
     assert.equal(result.url, null)
     assert.equal(result.message, message)
   })
+
+  it('supports large group estimates up to 100 guests with unit breakdown', () => {
+    const stay = STAYS[0]
+    const result = buildEstimateWhatsAppUrl({
+      stay,
+      nights: 2,
+      guests: 100,
+      units: 50,
+      addOns: [],
+      estimatedTotal: 260000,
+    })
+
+    assert.equal(result.configured, true)
+    assert.ok(result.message.includes('Guests: 100 (50 units estimated'))
+    assert.ok(result.message.includes('₹2,60,000'))
+  })
 })

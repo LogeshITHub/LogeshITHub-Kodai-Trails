@@ -7,7 +7,6 @@ import Footer from "../components/Footer";
 import GuestReviews from "../components/GuestReviews";
 import Hero from "../components/Hero";
 import Navbar from "../components/Navbar";
-import StayCategories from "../components/StayCategories";
 import StayFilters from "../components/StayFilters";
 import StayGrid from "../components/StayGrid";
 import { SORT_OPTIONS, STAYS, getUniqueLocations } from "../data/stays";
@@ -146,17 +145,6 @@ export default function HomePage() {
     [filters, setSearchParams]
   );
 
-  const handleSelectCategoryType = useCallback(
-    (stayType) => {
-      const nextFilters = { ...filters, stayType };
-      setSearchParams(serializeFiltersToSearchParams(nextFilters));
-      window.requestAnimationFrame(() => {
-        scrollToSection("explore-stays");
-      });
-    },
-    [filters, setSearchParams]
-  );
-
   const handleSelectHeroMood = useCallback(
     (mood) => {
       let nextFilters = filters;
@@ -253,12 +241,6 @@ export default function HomePage() {
           filters={filters}
           onApplyQuickSearch={handleApplyQuickSearch}
           onSelectHeroMood={handleSelectHeroMood}
-        />
-
-        <StayCategories
-          stays={STAYS}
-          activeType={filters.stayType}
-          onSelectType={handleSelectCategoryType}
         />
 
         <section

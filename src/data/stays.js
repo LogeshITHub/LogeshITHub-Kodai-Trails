@@ -41,6 +41,9 @@ export const STAYS = [
       'Evenings center around a stone campfire pit beneath towering eucalyptus and pine trees, while mornings open onto shifting valley cloud cover.',
     ],
     pricePerNight: 2600,
+    originalPrice: 3500,
+    rating: 4.8,
+    ratingCountLabel: '140+ ratings',
     maxGuests: 2,
     beds: 1,
     bedSummary: '1 Queen Floor Bed',
@@ -56,6 +59,14 @@ export const STAYS = [
         url: 'https://images.unsplash.com/photo-1523987355523-c7b5b0dd90a7?auto=format&fit=crop&w=1200&q=80',
         alt: 'Warm interior lighting inside a mountain camping tent',
       },
+      {
+        url: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=80',
+        alt: 'Golden morning mist drifting across Vattakanal hills',
+      },
+      {
+        url: 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=1200&q=80',
+        alt: 'Pine grove camp surroundings beneath clear hill skies',
+      },
     ],
   },
   {
@@ -70,6 +81,9 @@ export const STAYS = [
       'Dusk brings a shared campfire clearing surrounded by cedar trunks, with crisp mountain silence and starlit skies once the mist clears.',
     ],
     pricePerNight: 2200,
+    originalPrice: 2800,
+    rating: 4.5,
+    ratingCountLabel: '85+ ratings',
     maxGuests: 3,
     beds: 2,
     bedSummary: '1 Double + 1 Single Mattress',
@@ -85,6 +99,14 @@ export const STAYS = [
         url: 'https://images.unsplash.com/photo-1537905569824-f89f14cceb68?auto=format&fit=crop&w=1200&q=80',
         alt: 'Camping tent surrounded by misty woodland trees',
       },
+      {
+        url: 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=80',
+        alt: 'Quiet shola woodland trail adjacent to the camp',
+      },
+      {
+        url: 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=1200&q=80',
+        alt: 'Twilight camp lanterns under tall pine canopies',
+      },
     ],
   },
   {
@@ -99,6 +121,9 @@ export const STAYS = [
       'Designed for small friend groups or families, evenings invite warm local tea by the fire pit before waking to clear sunrise views across the valley floor.',
     ],
     pricePerNight: 3400,
+    originalPrice: 4400,
+    rating: 4.7,
+    ratingCountLabel: '110+ ratings',
     maxGuests: 4,
     beds: 2,
     bedSummary: '2 Double Canvas Cots',
@@ -120,6 +145,14 @@ export const STAYS = [
         url: 'https://images.unsplash.com/photo-1510312305653-8ed496efae75?auto=format&fit=crop&w=1200&q=80',
         alt: 'Elevated canvas camp with wooden deck beside tall evergreens',
       },
+      {
+        url: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=80',
+        alt: 'Sweeping valley vista overlooking Poombarai slopes',
+      },
+      {
+        url: 'https://images.unsplash.com/photo-1478131143081-80f7f84ca84d?auto=format&fit=crop&w=1200&q=80',
+        alt: 'Warm evening tent glow beside the hillside clearing',
+      },
     ],
   },
   {
@@ -134,6 +167,9 @@ export const STAYS = [
       'Ideal for slow readers and remote creatives, the tent opens onto quiet bird-filled woods where afternoon fog drifts gently between the trunks.',
     ],
     pricePerNight: 4100,
+    originalPrice: 5200,
+    rating: 4.6,
+    ratingCountLabel: '75+ ratings',
     maxGuests: 4,
     beds: 2,
     bedSummary: '1 Queen + 1 Sofa Bed',
@@ -155,6 +191,14 @@ export const STAYS = [
         url: 'https://images.unsplash.com/photo-1523987355523-c7b5b0dd90a7?auto=format&fit=crop&w=1200&q=80',
         alt: 'Cozy tent interior illuminated at dusk with timber deck outside',
       },
+      {
+        url: 'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1200&q=80',
+        alt: 'Misty pine woodland surrounding the Vilpatti clearing',
+      },
+      {
+        url: 'https://images.unsplash.com/photo-1496545672447-f699b503d270?auto=format&fit=crop&w=1200&q=80',
+        alt: 'Quiet mountain ridge view steps from the glamping deck',
+      },
     ],
   },
   {
@@ -169,6 +213,9 @@ export const STAYS = [
       'After misty afternoon walks toward Dolphin’s Nose trails, guests return to heated rooms, hot showers, and home-style breakfast served on the veranda.',
     ],
     pricePerNight: 5200,
+    originalPrice: 6800,
+    rating: 4.9,
+    ratingCountLabel: '210+ ratings',
     maxGuests: 4,
     beds: 2,
     bedSummary: '2 Queen Timber Beds',
@@ -195,6 +242,10 @@ export const STAYS = [
         url: 'https://images.unsplash.com/photo-1520984032042-162d526883e0?auto=format&fit=crop&w=1200&q=80',
         alt: 'Warm wood-paneled cabin bedroom facing forested hills',
       },
+      {
+        url: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=80',
+        alt: 'Morning valley cloud cover viewed from the cedar veranda',
+      },
     ],
   },
   {
@@ -209,6 +260,9 @@ export const STAYS = [
       'Outside, a sheltered deck and evening fire pit invite unhurried gatherings after exploring nearby trekking paths and spice estates.',
     ],
     pricePerNight: 6800,
+    originalPrice: 8500,
+    rating: 4.8,
+    ratingCountLabel: '95+ ratings',
     maxGuests: 6,
     beds: 3,
     bedSummary: '2 Queen Beds + 2 Loft Singles',
@@ -231,6 +285,14 @@ export const STAYS = [
         url: 'https://images.unsplash.com/photo-1587061949409-02df41d5e562?auto=format&fit=crop&w=1200&q=80',
         alt: 'Hillside timber house with wide wooden porch overlooking greenery',
       },
+      {
+        url: 'https://images.unsplash.com/photo-1520984032042-162d526883e0?auto=format&fit=crop&w=1200&q=80',
+        alt: 'Cozy timber interior suite with warm hill light',
+      },
+      {
+        url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80',
+        alt: 'High mountain peak silhouette seen from Perumalmalai slopes',
+      },
     ],
   },
   {
@@ -245,6 +307,9 @@ export const STAYS = [
       'Step onto the private timber porch with fresh filter coffee as mist lifts off the pine groves and surrounding valley slopes.',
     ],
     pricePerNight: 4500,
+    originalPrice: 5600,
+    rating: 4.6,
+    ratingCountLabel: '60+ ratings',
     maxGuests: 2,
     beds: 1,
     bedSummary: '1 King Pinewood Bed',
@@ -265,6 +330,14 @@ export const STAYS = [
       {
         url: 'https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?auto=format&fit=crop&w=1200&q=80',
         alt: 'Pinewood cottage veranda opening onto misty forest slopes',
+      },
+      {
+        url: 'https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=1200&q=80',
+        alt: 'Timber cabin roofline framed by tall hill evergreens',
+      },
+      {
+        url: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=80',
+        alt: 'Quiet valley horizon outside Pallangi meadow cottage',
       },
     ],
   },

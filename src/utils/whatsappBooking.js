@@ -79,6 +79,7 @@ export function buildEstimateInquiryMessage({
   stay,
   nights,
   guests,
+  units = null,
   addOns = [],
   estimatedTotal,
 }) {
@@ -98,10 +99,20 @@ export function buildEstimateInquiryMessage({
     ].join('\n')
   }
 
+  const computedUnits =
+    Number(units) > 1
+      ? Math.floor(Number(units))
+      : Math.max(1, Math.ceil(safeGuests / Math.max(1, stay.maxGuests || 1)))
+
+  const guestsLine =
+    computedUnits > 1
+      ? `Guests: ${safeGuests} (${computedUnits} units estimated at up to ${stay.maxGuests} guests/unit).`
+      : `Guests: ${safeGuests} (max capacity: ${stay.maxGuests}).`
+
   return [
     `Hi! I'd like to inquire about ${stay.name} (${stay.type} in ${stay.location}, Kodaikanal).`,
     `Duration: ${safeNights} ${nightLabel}.`,
-    `Guests: ${safeGuests} (max capacity: ${stay.maxGuests}).`,
+    guestsLine,
     `Optional add-ons: ${addOnList}.`,
     `Estimated total: ${totalText} (indicative estimate).`,
     'Please share availability and final booking details.',

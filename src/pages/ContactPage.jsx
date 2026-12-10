@@ -27,6 +27,7 @@ import {
 } from "../utils/whatsappBooking";
 
 const ESTIMATOR_STAYS = [STAYS[0], STAYS[2], STAYS[4]].filter(Boolean);
+const MAX_ESTIMATOR_GUESTS = 100;
 
 const ESTIMATE_ADDONS = [
   {
@@ -127,15 +128,19 @@ export default function ContactPage() {
     [selectedAddonIds]
   );
 
+  const unitCapacity = Math.max(1, selectedStay?.maxGuests || 1);
+  const unitsNeeded = Math.max(1, Math.ceil(guests / unitCapacity));
+
   const estimatedTotal = useMemo(() => {
     if (!selectedStay) return 0;
-    const baseTotal = selectedStay.pricePerNight * nights;
+    const baseTotal = selectedStay.pricePerNight * nights * unitsNeeded;
     const addOnsTotal = selectedAddOns.reduce(
-      (sum, addon) => sum + (addon.perNight ? addon.price * nights : addon.price),
+      (sum, addon) =>
+        sum + (addon.perNight ? addon.price * nights * unitsNeeded : addon.price),
       0
     );
     return baseTotal + addOnsTotal;
-  }, [selectedStay, nights, selectedAddOns]);
+  }, [selectedStay, nights, unitsNeeded, selectedAddOns]);
 
   const estimateWhatsApp = useMemo(
     () =>
@@ -143,15 +148,16 @@ export default function ContactPage() {
         stay: selectedStay,
         nights,
         guests,
+        units: unitsNeeded,
         addOns: selectedAddOns.map((addon) => addon.summaryLabel),
         estimatedTotal,
       }),
-    [selectedStay, nights, guests, selectedAddOns, estimatedTotal]
+    [selectedStay, nights, guests, unitsNeeded, selectedAddOns, estimatedTotal]
   );
 
   function handleSelectStay(stay) {
     setSelectedStayId(stay.id);
-    setGuests((prev) => Math.min(prev, stay.maxGuests));
+    setGuests((prev) => Math.min(Math.max(1, prev), MAX_ESTIMATOR_GUESTS));
   }
 
   function handleToggleAddon(addonId) {
@@ -440,15 +446,15 @@ export default function ContactPage() {
                         Guests
                       </label>
                       <span className="estimator-slider-value">
-                        {guests} {guests === 1 ? "guest" : "guests"} (max{" "}
-                        {selectedStay?.maxGuests || 1})
+                        {guests} {guests === 1 ? "guest" : "guests"}
+                        {unitsNeeded > 1 ? ` · ${unitsNeeded} units` : ""}
                       </span>
                     </div>
                     <input
                       id={guestsInputId}
                       type="range"
                       min={1}
-                      max={selectedStay?.maxGuests || 1}
+                      max={MAX_ESTIMATOR_GUESTS}
                       value={guests}
                       onChange={(event) =>
                         setGuests(Number(event.target.value))
@@ -457,7 +463,7 @@ export default function ContactPage() {
                     />
                     <div className="estimator-range-ticks" aria-hidden="true">
                       <span>1 guest</span>
-                      <span>{selectedStay?.maxGuests || 1} guests</span>
+                      <span>{MAX_ESTIMATOR_GUESTS} guests</span>
                     </div>
                   </div>
                 </div>
@@ -506,6 +512,7 @@ export default function ContactPage() {
                   <span className="estimator-total-sub">
                     {nights} {nights === 1 ? "night" : "nights"} &middot;{" "}
                     {guests} {guests === 1 ? "guest" : "guests"}
+                    {unitsNeeded > 1 ? ` · ${unitsNeeded} units` : ""}
                     {selectedAddOns.length > 0
                       ? ` · ${selectedAddOns.length} add-${
                           selectedAddOns.length === 1 ? "on" : "ons"
