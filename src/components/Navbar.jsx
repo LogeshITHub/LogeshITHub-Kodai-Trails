@@ -4,6 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { siteConfig } from "../config/siteConfig";
 import { useFocusTrap } from "../utils/useFocusTrap";
 import BookNowButton from "./BookNowButton";
+import BrandLogo from "./BrandLogo";
 
 export default function Navbar() {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -41,6 +42,7 @@ export default function Navbar() {
   }, []);
 
   const activeNavKey = useMemo(() => {
+    if (location.pathname === "/about") return "about";
     if (location.pathname === "/contact") return "contact";
     if (location.pathname !== "/") return null;
     const params = new URLSearchParams(location.search);
@@ -54,6 +56,11 @@ export default function Navbar() {
   function navigateHome() {
     closeDrawer();
     navigate("/", { state: { scrollToTop: Date.now() } });
+  }
+
+  function navigateAbout() {
+    closeDrawer();
+    navigate("/about", { state: { scrollToTop: Date.now() } });
   }
 
   function navigateContact() {
@@ -97,24 +104,7 @@ export default function Navbar() {
             navigateHome();
           }}
         >
-          <svg
-            viewBox="0 0 36 36"
-            className="brand-mark"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <rect width="36" height="36" rx="10" fill="#263D32" />
-            <circle cx="25.5" cy="10.5" r="2.6" fill="#C5A46D" />
-            <path
-              d="M5 27 L13.5 14 L20 23 L23.5 17.5 L31 27 Z"
-              fill="#F6F2E9"
-              opacity="0.92"
-            />
-            <path
-              d="M12.5 27 L18 19.5 L23.5 27 Z"
-              fill="#9E462C"
-            />
-          </svg>
+          <BrandLogo variant="light" className="brand-mark" />
           <span className="brand-wordmark">{siteConfig.brand.name}</span>
         </Link>
 
@@ -146,6 +136,14 @@ export default function Navbar() {
             }
           >
             Wooden Houses
+          </button>
+          <button
+            type="button"
+            className={`nav-link-btn${activeNavKey === "about" ? " is-active" : ""}`}
+            aria-current={activeNavKey === "about" ? "page" : undefined}
+            onClick={navigateAbout}
+          >
+            About
           </button>
           <button
             type="button"
@@ -208,8 +206,11 @@ export default function Navbar() {
             aria-labelledby={drawerTitleId}
           >
             <div className="nav-drawer-header">
-              <span id={drawerTitleId} className="brand-wordmark">
-                {siteConfig.brand.name}
+              <span className="brand-link">
+                <BrandLogo variant="light" className="brand-mark" />
+                <span id={drawerTitleId} className="brand-wordmark">
+                  {siteConfig.brand.name}
+                </span>
               </span>
               <button
                 type="button"
@@ -249,6 +250,14 @@ export default function Navbar() {
                 }
               >
                 Wooden Houses
+              </button>
+              <button
+                type="button"
+                className={`nav-drawer-link${activeNavKey === "about" ? " is-active" : ""}`}
+                aria-current={activeNavKey === "about" ? "page" : undefined}
+                onClick={navigateAbout}
+              >
+                About
               </button>
               <button
                 type="button"

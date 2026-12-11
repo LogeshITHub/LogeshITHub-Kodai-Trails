@@ -7,6 +7,7 @@ import {
   formatPhoneDisplay,
   normalizeWhatsAppNumber,
 } from "../utils/whatsappBooking";
+import BrandLogo from "./BrandLogo";
 import { useBookingNotice } from "./InquiryNoticeModal";
 
 const FOOTER_AREAS = [
@@ -86,22 +87,7 @@ export default function Footer() {
               navigateHome();
             }}
           >
-            <svg
-              viewBox="0 0 40 40"
-              className="footer-brand-mark"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <rect width="40" height="40" rx="11" fill="#242923" />
-              <circle cx="29" cy="11.5" r="2.3" fill="#C5A46D" />
-              <path
-                d="M6 29 L15 15 L22 24 L27 17.5 L34 29 Z"
-                fill="#F6F2E9"
-                opacity="0.32"
-              />
-              <path d="M12 29 L20 14 L28 29 Z" fill="#F6F2E9" />
-              <path d="M17.5 29 L20 22.5 L22.5 29 Z" fill="#9E462C" />
-            </svg>
+            <BrandLogo variant="dark" className="footer-brand-mark" />
             <span className="footer-brand-name">{siteConfig.brand.name}</span>
           </Link>
 
@@ -217,6 +203,15 @@ export default function Footer() {
             </li>
             <li>
               <Link
+                to="/about"
+                state={{ scrollToTop: Date.now() }}
+                className="footer-link-btn"
+              >
+                About Us
+              </Link>
+            </li>
+            <li>
+              <Link
                 to="/contact#estimate"
                 state={{ scrollTrigger: Date.now() }}
                 className="footer-link-btn"
@@ -257,10 +252,6 @@ export default function Footer() {
             <p className="footer-copyright">
               &copy; {siteConfig.brand.copyrightYear} {siteConfig.brand.name}.
               All rights reserved.
-            </p>
-            <p className="footer-disclaimer">
-              Illustrative accommodation catalog for Kodaikanal stays.
-              Availability and rates are confirmed directly via WhatsApp.
             </p>
           </div>
 

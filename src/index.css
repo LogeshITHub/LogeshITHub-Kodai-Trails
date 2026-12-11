@@ -3911,6 +3911,174 @@ textarea {
 }
 
 /* A. Contact Hero Banner */
+.about-hero-subtitle {
+  margin: 0;
+  max-width: 52ch;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: rgba(252, 251, 247, 0.9);
+}
+
+.about-page-intro {
+  background-color: var(--color-cream);
+  padding-bottom: 44px;
+}
+
+.about-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.about-metric-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 20px 22px;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-soft);
+}
+
+.about-metric-value {
+  font-family: var(--font-serif);
+  font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--color-forest);
+}
+
+.about-metric-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.about-curation-section {
+  background-color: var(--color-surface);
+  padding-block: 68px;
+  border-top: 1px solid var(--color-border);
+}
+
+.about-curation-header {
+  max-width: 660px;
+  margin-bottom: 36px;
+}
+
+.about-curation-lead {
+  margin: 12px 0 0;
+  color: var(--color-muted);
+  font-size: 1.02rem;
+  line-height: 1.65;
+}
+
+.about-curation-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+.about-curation-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 26px 24px;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-cream);
+  border: 1px solid var(--color-border);
+}
+
+.about-curation-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-forest);
+  color: var(--color-cream);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.about-curation-step {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-terracotta);
+}
+
+.about-curation-title {
+  font-size: 1.25rem;
+  color: var(--color-charcoal);
+}
+
+.about-curation-desc {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--color-muted);
+}
+
+.about-ridge-section {
+  background-color: var(--color-cream);
+  padding-block: 64px;
+  border-top: 1px solid var(--color-border);
+}
+
+.about-ridge-card {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 32px;
+  align-items: center;
+}
+
+.about-ridge-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.about-ridge-copy .section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.about-ridge-text {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--color-muted);
+  line-height: 1.68;
+}
+
+.about-ridge-actions {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (min-width: 768px) {
+  .about-metrics-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .about-curation-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 960px) {
+  .about-ridge-card {
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 52px;
+  }
+}
+
 .contact-hero-section {
   background-color: var(--color-cream);
   padding-block: 24px 36px;
@@ -4791,15 +4959,11 @@ textarea {
 }
 
 .footer-copyright {
+  margin: 0;
   font-family: var(--font-sans);
   font-size: 0.9rem;
   font-weight: 600;
   color: var(--color-cream);
-}
-
-.footer-disclaimer {
-  font-size: 0.8125rem;
-  color: rgba(246, 242, 233, 0.72);
 }
 
 .footer-social-circles {

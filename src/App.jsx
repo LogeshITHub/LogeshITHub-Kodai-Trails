@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { BookingNoticeProvider } from "./components/InquiryNoticeModal";
+import AboutPage from "./pages/AboutPage";
 import ContactPage from "./pages/ContactPage";
 import HomePage from "./pages/HomePage";
 import NotFoundPage from "./pages/NotFoundPage";
@@ -41,6 +42,7 @@ export default function App() {
         <ScrollManager />
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/stays/:stayId" element={<StayDetailsPage />} />
           <Route path="*" element={<NotFoundPage />} />
