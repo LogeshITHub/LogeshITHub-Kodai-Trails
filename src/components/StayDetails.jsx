@@ -1,22 +1,27 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   BedDouble,
   CalendarCheck,
   Car,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
   Coffee,
+  Compass,
   Droplets,
   ExternalLink,
   Flame,
   Images,
   MapPin,
+  Mountain,
+  Navigation,
   PawPrint,
   ShieldCheck,
   Sparkles,
+  Sun,
   Thermometer,
   Users,
   Wifi,
@@ -31,11 +36,11 @@ import StayImage from "./StayImage";
 
 const DETAIL_TABS = [
   { id: "overview", label: "Overview" },
+  { id: "sleep-space", label: "Sleep & Space" },
   { id: "amenities", label: "Amenities" },
-  { id: "rules", label: "Stay Rules" },
-  { id: "about-stay", label: "About" },
   { id: "plans", label: "Stay Plans" },
   { id: "location-stay", label: "Location" },
+  { id: "stay-faqs", label: "FAQs" },
 ];
 
 const OPENSTREETMAP_EMBED_URL =
@@ -84,11 +89,36 @@ export default function StayDetails({
     return Math.min(2, stay.maxGuests);
   };
 
+  const plans = useMemo(() => {
+    if (Array.isArray(stay.stayPlans) && stay.stayPlans.length > 0) {
+      return stay.stayPlans;
+    }
+    return [
+      {
+        id: "stay-only",
+        name: "Standard Stay Plan",
+        badge: "Base Tariff",
+        pricePerNight: stay.pricePerNight,
+        summary:
+          "Standard overnight stay with host date confirmation via WhatsApp.",
+        perks: [
+          `Up to ${stay.maxGuests} guests`,
+          "Direct WhatsApp inquiry confirmation",
+        ],
+      },
+    ];
+  }, [stay]);
+
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [selectedGuests, setSelectedGuests] = useState(computeInitialGuests);
   const [selectedNights, setSelectedNights] = useState(2);
+  const [selectedPlanId, setSelectedPlanId] = useState(
+    () => plans[0]?.id || "stay-only"
+  );
   const [activeTabId, setActiveTabId] = useState("overview");
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
+  const [showAllFaqs, setShowAllFaqs] = useState(false);
+  const [openFaqIndex, setOpenFaqIndex] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 
   const guestSelectId = useId();
@@ -100,15 +130,18 @@ export default function StayDetails({
   useEffect(() => {
     setActiveImageIndex(0);
     setSelectedNights(2);
+    setSelectedPlanId(plans[0]?.id || "stay-only");
     setActiveTabId("overview");
     setIsDescriptionExpanded(false);
+    setShowAllFaqs(false);
+    setOpenFaqIndex(0);
     setIsLightboxOpen(false);
     setSelectedGuests(
       initialGuests && Number(initialGuests) > 0
         ? Math.min(Number(initialGuests), stay.maxGuests)
         : Math.min(2, stay.maxGuests)
     );
-  }, [stay.id, stay.maxGuests, initialGuests]);
+  }, [stay.id, stay.maxGuests, initialGuests, plans]);
 
   const closeLightbox = useCallback(() => {
     setIsLightboxOpen(false);
@@ -119,18 +152,31 @@ export default function StayDetails({
   const images = stay.images && stay.images.length > 0 ? stay.images : [];
   const hasMultipleImages = images.length > 1;
   const activeImage = images[activeImageIndex] || images[0];
+  const mosaicMainImage = images[0];
+  const mosaicSideImages = images.slice(1, 5);
+
   const isWooden = stay.type === "Wooden House";
   const guestOptions = Array.from({ length: stay.maxGuests }, (_, i) => i + 1);
   const nightOptions = [1, 2, 3, 4, 5, 6, 7];
 
-  const totalForSelectedNights = stay.pricePerNight * selectedNights;
+  const activePlan =
+    plans.find((plan) => plan.id === selectedPlanId) || plans[0];
+  const effectiveNightlyRate =
+    Number(activePlan?.pricePerNight) > 0
+      ? Number(activePlan.pricePerNight)
+      : stay.pricePerNight;
+  const totalForSelectedNights = effectiveNightlyRate * selectedNights;
 
-  const hasBreakfast = stay.amenities.includes("Breakfast Included");
-  const hasCampfire = stay.amenities.includes("Campfire Pit");
   const isPetFriendly = stay.amenities.includes("Pet Friendly");
   const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     `${stay.location}, Kodaikanal, Tamil Nadu`
   )}`;
+
+  const faqs = useMemo(
+    () => (Array.isArray(stay.faqs) ? stay.faqs : []),
+    [stay.faqs]
+  );
+  const visibleFaqs = showAllFaqs ? faqs : faqs.slice(0, 2);
 
   function handlePrevPhoto() {
     if (!hasMultipleImages) return;
@@ -142,6 +188,11 @@ export default function StayDetails({
     setActiveImageIndex((prev) => (prev + 1) % images.length);
   }
 
+  function openLightboxAt(index) {
+    setActiveImageIndex(index);
+    setIsLightboxOpen(true);
+  }
+
   function handleTabClick(tabId) {
     setActiveTabId(tabId);
     scrollToDetailSection(tabId);
@@ -149,7 +200,7 @@ export default function StayDetails({
 
   return (
     <article className="stay-details">
-      {/* Top Sub-Navigation & Section Tabs */}
+      {/* Sticky Top Sub-Navigation & Section Tabs */}
       <div className="detail-subnav-bar">
         <div className="container detail-subnav-inner">
           <Link to={backToUrl} className="back-link detail-back-link">
@@ -176,12 +227,15 @@ export default function StayDetails({
 
           <div className="detail-subnav-cta">
             <span className="detail-subnav-price">
-              {formatINR(stay.pricePerNight)}
+              {formatINR(effectiveNightlyRate)}
               <span> / night</span>
             </span>
             <BookNowButton
               stay={stay}
               guests={selectedGuests}
+              planName={activePlan?.name}
+              planPrice={effectiveNightlyRate}
+              nights={selectedNights}
               label="Book Now"
               className="btn--sm"
             />
@@ -189,8 +243,107 @@ export default function StayDetails({
         </div>
       </div>
 
+      {/* Above-the-Fold 5-Photo Editorial Mosaic (Desktop) + Swipe Stage (Mobile) */}
+      <div className="container detail-mosaic-wrap">
+        <div className="detail-mosaic-desktop" aria-label={`${stay.name} photo gallery`}>
+          {mosaicMainImage && (
+            <button
+              type="button"
+              className="detail-mosaic-tile detail-mosaic-tile--hero"
+              aria-label={`View photo 1 of ${images.length} in full screen`}
+              onClick={() => openLightboxAt(0)}
+            >
+              <StayImage
+                src={mosaicMainImage.url}
+                alt={mosaicMainImage.alt || stay.name}
+                eager
+                className="detail-mosaic-img"
+              />
+            </button>
+          )}
+
+          {mosaicSideImages.length > 0 && (
+            <div className="detail-mosaic-side-grid">
+              {mosaicSideImages.map((img, idx) => (
+                <button
+                  key={`${img.url}-${idx}`}
+                  type="button"
+                  className="detail-mosaic-tile"
+                  aria-label={`View photo ${idx + 2} of ${images.length} in full screen`}
+                  onClick={() => openLightboxAt(idx + 1)}
+                >
+                  <StayImage
+                    src={img.url}
+                    alt={img.alt || `${stay.name} photo ${idx + 2}`}
+                    eager={idx < 2}
+                    className="detail-mosaic-img"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
+
+          {images.length > 0 && (
+            <button
+              ref={galleryTriggerRef}
+              type="button"
+              className="detail-all-photos-btn detail-mosaic-all-btn"
+              onClick={() => openLightboxAt(0)}
+            >
+              <Images size={15} aria-hidden="true" />
+              <span>See all {images.length} photos</span>
+            </button>
+          )}
+        </div>
+
+        {/* Mobile Carousel Stage (< 768px) */}
+        <div className="detail-mobile-gallery">
+          <div className="detail-carousel-stage">
+            <StayImage
+              src={activeImage?.url}
+              alt={activeImage?.alt || stay.name}
+              aspectRatio="16 / 10"
+              eager
+              className="detail-main-image"
+            />
+            {hasMultipleImages && (
+              <>
+                <button
+                  type="button"
+                  className="stay-card-nav stay-card-nav--prev detail-carousel-nav"
+                  aria-label={`Previous photo of ${stay.name}`}
+                  onClick={handlePrevPhoto}
+                >
+                  <ChevronLeft size={18} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="stay-card-nav stay-card-nav--next detail-carousel-nav"
+                  aria-label={`Next photo of ${stay.name}`}
+                  onClick={handleNextPhoto}
+                >
+                  <ChevronRight size={18} aria-hidden="true" />
+                </button>
+              </>
+            )}
+            {images.length > 0 && (
+              <button
+                type="button"
+                className="detail-all-photos-btn"
+                onClick={() => openLightboxAt(activeImageIndex)}
+              >
+                <Images size={15} aria-hidden="true" />
+                <span>
+                  {activeImageIndex + 1} / {images.length} photos
+                </span>
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+
       <div className="container">
-        {/* Cleartrip-Style 2-Column Split: Details Left + Sticky Gallery & Booking Card Right */}
+        {/* Main 2-Column Split: Deep Details Left + Sticky Booking Summary Right */}
         <div className="detail-layout">
           <div className="detail-main">
             {/* Overview Header */}
@@ -209,6 +362,12 @@ export default function StayDetails({
                   <MapPin size={15} aria-hidden="true" />
                   <span>{stay.location}, Kodaikanal</span>
                 </span>
+                {stay.elevationMeters && (
+                  <span className="detail-location-pill">
+                    <Mountain size={15} aria-hidden="true" />
+                    <span>{stay.elevationMeters} m elevation</span>
+                  </span>
+                )}
                 {stay.featured && (
                   <span className="stay-top-pick-badge stay-top-pick-badge--inline">
                     Featured Stay
@@ -220,16 +379,18 @@ export default function StayDetails({
 
               <p className="detail-short-lead">{stay.shortDescription}</p>
 
-              {/* In the Spotlight Box */}
+              {/* Spotlight Highlights */}
               <div className="detail-spotlight-box">
                 <div className="detail-spotlight-header">
                   <span className="detail-spotlight-tag">
                     <Sparkles size={13} aria-hidden="true" />
-                    <span>IN THE SPOTLIGHT</span>
+                    <span>In the Spotlight</span>
                   </span>
-                  <span className="detail-spotlight-sub">
-                    Curated highlights in {stay.location}
-                  </span>
+                  {stay.bestFor && (
+                    <span className="detail-spotlight-sub">
+                      Ideal for: {stay.bestFor}
+                    </span>
+                  )}
                 </div>
                 <div className="detail-spotlight-points">
                   {stay.scenicTags.map((tag) => (
@@ -255,20 +416,109 @@ export default function StayDetails({
                   </span>
                 </div>
                 <div className="detail-spec-item">
+                  <Clock size={18} aria-hidden="true" />
+                  <span>
+                    Check-in {stay.checkIn || "1:00 PM"} &middot; Out{" "}
+                    {stay.checkOut || "11:00 AM"}
+                  </span>
+                </div>
+                <div className="detail-spec-item">
                   <ShieldCheck size={18} aria-hidden="true" />
-                  <span>Direct WhatsApp host inquiry</span>
+                  <span>Direct WhatsApp confirmation</span>
                 </div>
               </div>
+
+              {/* Full Property Description */}
+              <div className="detail-description">
+                {(isDescriptionExpanded
+                  ? stay.fullDescription
+                  : stay.fullDescription.slice(0, 2)
+                ).map((paragraph, idx) => (
+                  <p key={idx}>{paragraph}</p>
+                ))}
+              </div>
+              {stay.fullDescription.length > 2 && (
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm detail-readmore-btn"
+                  aria-expanded={isDescriptionExpanded}
+                  onClick={() => setIsDescriptionExpanded((prev) => !prev)}
+                >
+                  {isDescriptionExpanded ? "Show less" : "Read more about this stay"}
+                </button>
+              )}
             </section>
 
-            {/* Amenities */}
+            {/* Daily Rhythm at This Stay */}
+            {Array.isArray(stay.dailyRhythm) && stay.dailyRhythm.length > 0 && (
+              <section
+                className="detail-section"
+                aria-label="A day at this stay"
+              >
+                <div className="detail-section-header">
+                  <h2 className="detail-section-title">A day at this stay</h2>
+                  <span className="detail-section-count">
+                    Typical hillside rhythm
+                  </span>
+                </div>
+                <div className="detail-rhythm-grid">
+                  {stay.dailyRhythm.map((slot) => (
+                    <div key={slot.time} className="detail-rhythm-card">
+                      <span className="detail-rhythm-time">
+                        <Sun size={14} aria-hidden="true" />
+                        <span>{slot.time}</span>
+                      </span>
+                      <h3 className="detail-rhythm-title">{slot.title}</h3>
+                      <p className="detail-rhythm-desc">{slot.detail}</p>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Sleep & Space Setup */}
+            {stay.sleepSetup && (
+              <section
+                id="sleep-space"
+                className="detail-section"
+                aria-label="Sleeping arrangement and spaces"
+              >
+                <h2 className="detail-section-title">
+                  Sleeping &amp; space setup
+                </h2>
+                <div className="detail-sleep-grid">
+                  <div className="detail-sleep-card">
+                    <span className="detail-sleep-label">Beds &amp; Shelter</span>
+                    <p className="detail-sleep-text">
+                      {stay.sleepSetup.bedroomLayout}
+                    </p>
+                  </div>
+                  <div className="detail-sleep-card">
+                    <span className="detail-sleep-label">Deck &amp; Outdoor</span>
+                    <p className="detail-sleep-text">
+                      {stay.sleepSetup.deckOrClearing}
+                    </p>
+                  </div>
+                  <div className="detail-sleep-card">
+                    <span className="detail-sleep-label">
+                      Warmth &amp; Washroom
+                    </span>
+                    <p className="detail-sleep-text">
+                      {stay.sleepSetup.warmthAndWashroom}
+                    </p>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {/* Amenities & Packing Tips */}
             <section
               id="amenities"
               className="detail-section"
               aria-label="Amenities"
             >
               <div className="detail-section-header">
-                <h2 className="detail-section-title">Amenities</h2>
+                <h2 className="detail-section-title">Amenities &amp; comforts</h2>
                 <span className="detail-section-count">
                   {stay.amenities.length} included
                 </span>
@@ -278,26 +528,104 @@ export default function StayDetails({
                   const Icon = getAmenityIcon(amenity);
                   return (
                     <li key={amenity} className="detail-amenity-item">
-                      <span
-                        className="detail-amenity-icon-box"
-                        aria-hidden="true"
-                      >
-                        <Icon size={16} />
+                      <span className="detail-amenity-icon" aria-hidden="true">
+                        <Icon size={17} />
                       </span>
                       <span>{amenity}</span>
                     </li>
                   );
                 })}
               </ul>
+
+              {Array.isArray(stay.packingTips) && stay.packingTips.length > 0 && (
+                <div className="detail-packing-box">
+                  <h3 className="detail-packing-title">
+                    What to pack for {stay.location}
+                  </h3>
+                  <ul className="detail-packing-list">
+                    {stay.packingTips.map((tip) => (
+                      <li key={tip}>{tip}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </section>
+
+            {/* Interactive Stay Plans Selector */}
+            <section
+              id="plans"
+              className="detail-section"
+              aria-label="Choose a stay plan"
+            >
+              <div className="detail-section-header">
+                <h2 className="detail-section-title">Choose your stay plan</h2>
+                <span className="detail-section-count">
+                  Updates your WhatsApp quote
+                </span>
+              </div>
+
+              <div className="detail-plan-options-grid">
+                {plans.map((plan) => {
+                  const isSelected = plan.id === activePlan?.id;
+                  return (
+                    <div
+                      key={plan.id}
+                      className={`detail-plan-option${
+                        isSelected ? " detail-plan-option--selected" : ""
+                      }`}
+                    >
+                      <div>
+                        <div className="detail-plan-top-meta">
+                          <span className="detail-plan-badge">{plan.badge}</span>
+                          {isSelected && (
+                            <span className="detail-plan-selected-tag">
+                              Selected
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="detail-plan-option-title">{plan.name}</h3>
+                        <p className="detail-plan-option-desc">{plan.summary}</p>
+                        <ul className="detail-plan-perks">
+                          {plan.perks.map((perk) => (
+                            <li key={perk}>
+                              <Check size={14} aria-hidden="true" />
+                              <span>{perk}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div className="detail-plan-option-footer">
+                        <div>
+                          <strong className="detail-plan-price">
+                            {formatINR(plan.pricePerNight)}
+                          </strong>
+                          <span className="stay-card-price-unit"> / night</span>
+                        </div>
+                        <button
+                          type="button"
+                          className={`btn btn--sm ${
+                            isSelected ? "btn--forest" : "btn--secondary"
+                          }`}
+                          aria-pressed={isSelected}
+                          onClick={() => setSelectedPlanId(plan.id)}
+                        >
+                          {isSelected ? "Selected Plan" : "Select Plan"}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </section>
 
             {/* Stay Rules */}
             <section
               id="rules"
               className="detail-section"
-              aria-label="Stay rules"
+              aria-label="Stay rules and policies"
             >
-              <h2 className="detail-section-title">Stay rules</h2>
+              <h2 className="detail-section-title">Stay rules &amp; inquiry notes</h2>
               <ul className="detail-rules-list">
                 <li className="detail-rule-item">
                   <Clock
@@ -306,8 +634,9 @@ export default function StayDetails({
                     aria-hidden="true"
                   />
                   <span>
-                    <strong>Check-in:</strong> From 1:00 PM &middot;{" "}
-                    <strong>Check-out:</strong> 11:00 AM
+                    <strong>Check-in:</strong> From {stay.checkIn || "1:00 PM"}{" "}
+                    &middot; <strong>Check-out:</strong>{" "}
+                    {stay.checkOut || "11:00 AM"}
                   </span>
                 </li>
                 <li className="detail-rule-item">
@@ -329,7 +658,7 @@ export default function StayDetails({
                   />
                   <span>
                     {isPetFriendly
-                      ? "Pet friendly — pets welcome with prior notice to the host."
+                      ? "Pet friendly — well-behaved pets welcome with prior notice to the host."
                       : "Pets are not permitted inside sleeping tents or timber rooms."}
                   </span>
                 </li>
@@ -346,124 +675,22 @@ export default function StayDetails({
                 </li>
               </ul>
             </section>
-
-            {/* About Property */}
-            <section
-              id="about-stay"
-              className="detail-section"
-              aria-label="About this stay"
-            >
-              <h2 className="detail-section-title">About this stay</h2>
-              <div className="detail-description">
-                {(isDescriptionExpanded
-                  ? stay.fullDescription
-                  : stay.fullDescription.slice(0, 1)
-                ).map((paragraph, idx) => (
-                  <p key={idx}>{paragraph}</p>
-                ))}
-              </div>
-              {stay.fullDescription.length > 1 && (
-                <button
-                  type="button"
-                  className="btn btn--secondary btn--sm detail-readmore-btn"
-                  aria-expanded={isDescriptionExpanded}
-                  onClick={() => setIsDescriptionExpanded((prev) => !prev)}
-                >
-                  {isDescriptionExpanded ? "Show less" : "Read more"}
-                </button>
-              )}
-            </section>
           </div>
 
-          {/* Right Sticky Column: Interactive Photo Carousel + Booking Summary Card */}
+          {/* Right Sticky Column: Booking Inquiry Summary Card */}
           <aside
             className="detail-sidebar"
-            aria-label="Photos and booking inquiry"
+            aria-label="Booking inquiry summary"
           >
-            {/* Photo Carousel Card */}
-            <div className="detail-carousel-card">
-              <div className="detail-carousel-stage">
-                <StayImage
-                  src={activeImage?.url}
-                  alt={activeImage?.alt || stay.name}
-                  aspectRatio="16 / 10"
-                  eager
-                  className="detail-main-image"
-                />
-
-                {hasMultipleImages && (
-                  <>
-                    <button
-                      type="button"
-                      className="stay-card-nav stay-card-nav--prev detail-carousel-nav"
-                      aria-label={`Previous photo of ${stay.name}`}
-                      onClick={handlePrevPhoto}
-                    >
-                      <ChevronLeft size={18} aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      className="stay-card-nav stay-card-nav--next detail-carousel-nav"
-                      aria-label={`Next photo of ${stay.name}`}
-                      onClick={handleNextPhoto}
-                    >
-                      <ChevronRight size={18} aria-hidden="true" />
-                    </button>
-                  </>
-                )}
-
-                {images.length > 0 && (
-                  <button
-                    ref={galleryTriggerRef}
-                    type="button"
-                    className="detail-all-photos-btn"
-                    onClick={() => setIsLightboxOpen(true)}
-                  >
-                    <Images size={15} aria-hidden="true" />
-                    <span>See all {images.length} photos</span>
-                  </button>
-                )}
+            <div className="inquiry-card">
+              <div className="inquiry-plan-pill-row">
+                <span className="inquiry-plan-label">{activePlan?.name}</span>
               </div>
 
-              {hasMultipleImages && (
-                <div
-                  className="detail-thumbnails"
-                  role="group"
-                  aria-label="Property gallery thumbnails"
-                >
-                  {images.map((img, idx) => {
-                    const isSelected = idx === activeImageIndex;
-                    return (
-                      <button
-                        key={`${img.url}-${idx}`}
-                        type="button"
-                        className={`detail-thumb-btn${
-                          isSelected ? " is-active" : ""
-                        }`}
-                        aria-pressed={isSelected}
-                        aria-label={`View photo ${idx + 1} of ${images.length}: ${
-                          img.alt || stay.name
-                        }`}
-                        onClick={() => setActiveImageIndex(idx)}
-                      >
-                        <StayImage
-                          src={img.url}
-                          alt={img.alt || `${stay.name} photo ${idx + 1}`}
-                          aspectRatio="4 / 3"
-                        />
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            {/* Sticky Booking Summary Card */}
-            <div className="inquiry-card">
               <div className="inquiry-price-stack">
                 <div className="inquiry-price-row">
                   <span className="inquiry-price">
-                    {formatINR(stay.pricePerNight)}
+                    {formatINR(effectiveNightlyRate)}
                   </span>
                   <span className="inquiry-price-unit">/ night</span>
                 </div>
@@ -519,14 +746,28 @@ export default function StayDetails({
                   </span>
                   <strong>{formatINR(totalForSelectedNights)}</strong>
                 </div>
+                <p className="inquiry-plan-footnote">
+                  Includes {selectedGuests}{" "}
+                  {selectedGuests === 1 ? "guest" : "guests"} &middot;{" "}
+                  {activePlan?.badge || "Standard tariff"}
+                </p>
               </div>
 
               <BookNowButton
                 stay={stay}
                 guests={selectedGuests}
+                planName={activePlan?.name}
+                planPrice={effectiveNightlyRate}
+                nights={selectedNights}
                 label="Book Now on WhatsApp"
                 fullWidth
               />
+
+              <div className="inquiry-group-link-wrap">
+                <Link to="/contact#estimate" className="inquiry-group-link">
+                  Planning a group trip (up to 100 guests)? Estimate cost &rarr;
+                </Link>
+              </div>
 
               <div className="inquiry-perks-footer">
                 <p className="inquiry-hours">
@@ -541,136 +782,55 @@ export default function StayDetails({
           </aside>
         </div>
 
-        {/* Full-Width Section: Stay Plans */}
-        <section
-          id="plans"
-          className="detail-full-section"
-          aria-label="Available stay options"
-        >
-          <div className="detail-full-header">
-            <h2 className="detail-section-title">Stay options</h2>
-            <p className="detail-full-sub">
-              Compare stay inclusions and send your preferred option on WhatsApp.
-            </p>
-          </div>
-
-          <div className="detail-plan-card">
-            <div className="detail-plan-media">
-              <StayImage
-                src={images[0]?.url}
-                alt={images[0]?.alt || stay.name}
-                aspectRatio="16 / 10"
-              />
-              <span className="detail-plan-count-pill">
-                1 / {images.length || 1}
-              </span>
-            </div>
-
-            <div className="detail-plan-info">
-              <h3 className="detail-plan-name">{stay.name}</h3>
-              <p className="detail-plan-specs">
-                {stay.bedSummary} &middot; Up to {stay.maxGuests} guests &middot;{" "}
-                {stay.location}, Kodaikanal
-              </p>
-
-              <div className="detail-plan-options-grid">
-                <div className="detail-plan-option">
-                  <div>
-                    <h4 className="detail-plan-option-title">
-                      Standard Stay Inquiry
-                    </h4>
-                    <ul className="detail-plan-perks">
-                      <li>
-                        <Check size={14} aria-hidden="true" />
-                        <span>
-                          {hasBreakfast
-                            ? "Breakfast included"
-                            : "Comfortable overnight stay"}
-                        </span>
-                      </li>
-                      <li>
-                        <Check size={14} aria-hidden="true" />
-                        <span>Direct host date confirmation</span>
-                      </li>
-                    </ul>
-                  </div>
-
-                  <div className="detail-plan-option-footer">
-                    <div>
-                      <strong className="detail-plan-price">
-                        {formatINR(stay.pricePerNight)}
-                      </strong>
-                      <span className="stay-card-price-unit"> / night</span>
-                    </div>
-                    <BookNowButton
-                      stay={stay}
-                      guests={selectedGuests}
-                      label="Inquire"
-                      className="btn--sm"
-                    />
-                  </div>
-                </div>
-
-                <div className="detail-plan-option detail-plan-option--highlight">
-                  <div>
-                    <h4 className="detail-plan-option-title">
-                      {hasCampfire
-                        ? "Stay + Campfire Experience"
-                        : "Extended Stay & Group Plan"}
-                    </h4>
-                    <ul className="detail-plan-perks">
-                      <li>
-                        <Check size={14} aria-hidden="true" />
-                        <span>
-                          {hasCampfire
-                            ? "Evening campfire pit included"
-                            : "Flexible multi-night group planning"}
-                        </span>
-                      </li>
-                      <li>
-                        <Check size={14} aria-hidden="true" />
-                        <span>Custom check-in &amp; local travel tips</span>
-                      </li>
-                    </ul>
-                  </div>
-
-                  <div className="detail-plan-option-footer">
-                    <div>
-                      <strong className="detail-plan-price">
-                        {formatINR(stay.pricePerNight)}
-                      </strong>
-                      <span className="stay-card-price-unit"> / night</span>
-                    </div>
-                    <BookNowButton
-                      stay={stay}
-                      guests={selectedGuests}
-                      label="Book Now"
-                      className="btn--sm"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Full-Width Section: Location */}
+        {/* Full-Width Section: Location & Nearby Attractions */}
         <section
           id="location-stay"
           className="detail-full-section"
-          aria-label="Stay location"
+          aria-label="Stay location and nearby Kodaikanal landmarks"
         >
           <div className="detail-location-grid">
             <div className="detail-location-copy">
-              <p className="section-eyebrow section-eyebrow--earth">LOCATION</p>
+              <p className="section-eyebrow section-eyebrow--earth">
+                Area Guide &amp; Access
+              </p>
               <h2 className="detail-section-title">
                 {stay.location}, Kodaikanal
               </h2>
               <p className="detail-full-sub">
                 Located in the {stay.location} belt of Kodaikanal, Tamil Nadu
-                624101. Exact pin and landmark directions are shared upon
-                WhatsApp inquiry confirmation.
+                624101. Exact location pins and arrival notes are shared when
+                you inquire on WhatsApp.
               </p>
+
+              {stay.locationGuide && (
+                <div className="detail-access-list">
+                  <div className="detail-access-item">
+                    <Navigation size={16} aria-hidden="true" />
+                    <span>{stay.locationGuide.distanceFromLake}</span>
+                  </div>
+                  <div className="detail-access-item">
+                    <Compass size={16} aria-hidden="true" />
+                    <span>{stay.locationGuide.roadAccess}</span>
+                  </div>
+                  <div className="detail-access-item">
+                    <Car size={16} aria-hidden="true" />
+                    <span>{stay.locationGuide.parkingNote}</span>
+                  </div>
+                </div>
+              )}
+
+              {stay.locationGuide?.nearbyPlaces?.length > 0 && (
+                <div className="detail-nearby-grid">
+                  {stay.locationGuide.nearbyPlaces.map((place) => (
+                    <div key={place.name} className="detail-nearby-card">
+                      <strong>{place.name}</strong>
+                      <span className="detail-nearby-dist">{place.distance}</span>
+                      <span className="detail-nearby-note">{place.note}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
               <a
                 href={googleMapsUrl}
                 target="_blank"
@@ -693,13 +853,75 @@ export default function StayDetails({
             </div>
           </div>
         </section>
+
+        {/* Full-Width Section: Stay FAQs */}
+        {faqs.length > 0 && (
+          <section
+            id="stay-faqs"
+            className="detail-full-section"
+            aria-label="Frequently asked questions for this stay"
+          >
+            <div className="detail-full-header">
+              <p className="section-eyebrow section-eyebrow--earth">
+                Good to Know
+              </p>
+              <h2 className="detail-section-title">
+                Frequently asked questions
+              </h2>
+              <p className="detail-full-sub">
+                Practical travel, winter comfort, and check-in answers for{" "}
+                {stay.name}.
+              </p>
+            </div>
+
+            <div className="detail-faq-list">
+              {visibleFaqs.map((item, idx) => {
+                const isOpen = openFaqIndex === idx;
+                return (
+                  <div key={item.q} className="detail-faq-item">
+                    <button
+                      type="button"
+                      className="detail-faq-trigger"
+                      aria-expanded={isOpen}
+                      onClick={() =>
+                        setOpenFaqIndex((prev) => (prev === idx ? -1 : idx))
+                      }
+                    >
+                      <span>{item.q}</span>
+                      <ChevronDown
+                        size={18}
+                        className={`detail-faq-chevron${isOpen ? " is-open" : ""}`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                    {isOpen && <p className="detail-faq-answer">{item.a}</p>}
+                  </div>
+                );
+              })}
+            </div>
+
+            {faqs.length > 2 && (
+              <div className="detail-faq-more-wrap">
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  onClick={() => setShowAllFaqs((prev) => !prev)}
+                >
+                  {showAllFaqs
+                    ? "Show fewer questions"
+                    : `Load ${faqs.length - 2} more questions`}
+                </button>
+              </div>
+            )}
+          </section>
+        )}
       </div>
 
       {/* Mobile Sticky Bottom Inquiry Bar (<640px) */}
       <div className="mobile-sticky-inquiry">
         <div className="mobile-sticky-info">
           <div className="mobile-sticky-price">
-            <strong>{formatINR(stay.pricePerNight)}</strong>
+            <strong>{formatINR(effectiveNightlyRate)}</strong>
             <span>/ night</span>
           </div>
           <span className="mobile-sticky-guests">
@@ -707,7 +929,14 @@ export default function StayDetails({
             {selectedNights} {selectedNights === 1 ? "Night" : "Nights"}
           </span>
         </div>
-        <BookNowButton stay={stay} guests={selectedGuests} label="Book Now" />
+        <BookNowButton
+          stay={stay}
+          guests={selectedGuests}
+          planName={activePlan?.name}
+          planPrice={effectiveNightlyRate}
+          nights={selectedNights}
+          label="Book Now"
+        />
       </div>
 
       {/* All Photos Lightbox Modal */}

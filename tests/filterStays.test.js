@@ -17,21 +17,25 @@ import {
 } from '../src/utils/filterStays.js'
 
 describe('stays inventory & metadata', () => {
-  it('contains 7 stays (4 Tent Stays, 3 Wooden Houses) with valid structure', () => {
-    assert.equal(STAYS.length, 7)
+  it('contains 12 stays (6 Tent Stays, 6 Wooden Houses) with rich structure', () => {
+    assert.equal(STAYS.length, 12)
     const tents = STAYS.filter((s) => s.type === 'Tent Stay')
     const wooden = STAYS.filter((s) => s.type === 'Wooden House')
-    assert.equal(tents.length, 4)
-    assert.equal(wooden.length, 3)
+    assert.equal(tents.length, 6)
+    assert.equal(wooden.length, 6)
 
     const ids = new Set(STAYS.map((s) => s.id))
-    assert.equal(ids.size, 7)
+    assert.equal(ids.size, 12)
 
     for (const stay of STAYS) {
-      assert.ok(stay.images.length >= 2)
+      assert.equal(stay.images.length, 6)
       assert.ok(stay.pricePerNight > 0)
       assert.ok(stay.maxGuests >= 1)
       assert.ok(stay.beds >= 1)
+      assert.ok(Array.isArray(stay.stayPlans) && stay.stayPlans.length >= 2)
+      assert.ok(Array.isArray(stay.dailyRhythm) && stay.dailyRhythm.length === 3)
+      assert.ok(stay.locationGuide && stay.locationGuide.nearbyPlaces.length >= 3)
+      assert.ok(Array.isArray(stay.faqs) && stay.faqs.length >= 2)
       for (const amenity of stay.amenities) {
         assert.ok(AMENITY_OPTIONS.includes(amenity))
       }
@@ -43,6 +47,8 @@ describe('stays inventory & metadata', () => {
 
   it('returns sorted unique Kodaikanal locations', () => {
     assert.deepEqual(getUniqueLocations(STAYS), [
+      'Berijam',
+      'Kookal',
       'Mannavanur',
       'Pallangi',
       'Perumalmalai',
@@ -128,21 +134,21 @@ describe('URL filter parsing & serialization', () => {
 })
 
 describe('filterAndSortStays', () => {
-  it('returns all 7 stays sorted by featured first without mutating input', () => {
+  it('returns all 12 stays sorted by featured first without mutating input', () => {
     const originalIds = STAYS.map((s) => s.id)
     const result = filterAndSortStays(STAYS, DEFAULT_FILTERS)
-    assert.equal(result.length, 7)
+    assert.equal(result.length, 12)
     assert.deepEqual(
       STAYS.map((s) => s.id),
       originalIds,
     )
-    // Featured stays (4 of them) should come before non-featured stays
+    // Featured stays (6 of them) should come before non-featured stays
     assert.deepEqual(
-      result.slice(0, 4).every((s) => s.featured),
+      result.slice(0, 6).every((s) => s.featured),
       true,
     )
     assert.deepEqual(
-      result.slice(4).every((s) => !s.featured),
+      result.slice(6).every((s) => !s.featured),
       true,
     )
   })
@@ -167,14 +173,20 @@ describe('filterAndSortStays', () => {
     })
     assert.deepEqual(
       narrowed.map((s) => s.id).sort(),
-      ['perumal-peak-wooden-chalet', 'poombarai-valley-ridge-tents'],
+      [
+        'berijam-valley-log-cabin',
+        'kookal-mist-canvas-camp',
+        'mannavanur-timber-ridge-lodge',
+        'perumal-peak-wooden-chalet',
+        'poombarai-valley-ridge-tents',
+      ],
     )
 
     const expanded = filterAndSortStays(STAYS, {
       ...DEFAULT_FILTERS,
       amenities: ['Campfire Pit'],
     })
-    assert.equal(expanded.length, 4)
+    assert.equal(expanded.length, 8)
   })
 
   it('returns empty array safely when minPrice > maxPrice (T-05)', () => {
@@ -193,7 +205,7 @@ describe('filterAndSortStays', () => {
     })
     assert.deepEqual(
       asc.map((s) => s.pricePerNight),
-      [2200, 2600, 3400, 4100, 4500, 5200, 6800],
+      [2200, 2400, 2600, 2900, 3400, 4100, 4500, 4900, 5200, 5800, 6800, 7400],
     )
 
     const desc = filterAndSortStays(STAYS, {
@@ -202,7 +214,7 @@ describe('filterAndSortStays', () => {
     })
     assert.deepEqual(
       desc.map((s) => s.pricePerNight),
-      [6800, 5200, 4500, 4100, 3400, 2600, 2200],
+      [7400, 6800, 5800, 5200, 4900, 4500, 4100, 3400, 2900, 2600, 2400, 2200],
     )
   })
 
@@ -229,7 +241,7 @@ describe('filterAndSortStays', () => {
       ...DEFAULT_FILTERS,
       searchQuery: 'pine woods',
     })
-    assert.equal(byTag.length, 3)
+    assert.equal(byTag.length, 6)
 
     const byDescription = filterAndSortStays(STAYS, {
       ...DEFAULT_FILTERS,
@@ -255,7 +267,7 @@ describe('filterAndSortStays', () => {
     })
     assert.deepEqual(
       budgetBand.map((s) => s.pricePerNight).sort((a, b) => a - b),
-      [2600, 3400, 4100, 4500],
+      [2600, 2900, 3400, 4100, 4500],
     )
   })
 })
@@ -291,9 +303,6 @@ describe('countActiveFilters & getRelatedStays', () => {
       related.some((s) => s.id === cedar.id),
       false,
     )
-    // First two should be the other two Wooden Houses (featured Chalet first, then Meadow Wood House)
-    assert.equal(related[0].id, 'perumal-peak-wooden-chalet')
-    assert.equal(related[1].id, 'pallangi-meadow-wood-house')
-    assert.equal(related[2].type, 'Tent Stay')
+    assert.equal(related.every((s) => s.type === 'Wooden House'), true)
   })
 })

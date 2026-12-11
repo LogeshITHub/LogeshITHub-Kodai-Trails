@@ -39,6 +39,18 @@ const FEATURED_DESTINATIONS = [
     fallbackIndex: 6,
     imageIndex: 0,
   },
+  {
+    area: "Kookal",
+    tagline: "Forest lake & eucalyptus slopes",
+    fallbackIndex: 4,
+    imageIndex: 0,
+  },
+  {
+    area: "Berijam",
+    tagline: "High-altitude pines & ridge camps",
+    fallbackIndex: 5,
+    imageIndex: 0,
+  },
 ];
 
 export default function PopularDestinations({

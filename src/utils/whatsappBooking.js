@@ -22,34 +22,57 @@ export function normalizeWhatsAppNumber(raw) {
   return digits
 }
 
-export function buildInquiryMessage(stay = null, selectedGuests = null) {
+export function buildInquiryMessage(
+  stay = null,
+  selectedGuests = null,
+  options = {},
+) {
   if (!stay) {
     return "Hi! I'd like to inquire about stay availability and options in Kodaikanal."
   }
 
-  const priceText = formatINR(stay.pricePerNight)
+  const effectiveRate =
+    Number(options?.planPrice) > 0 ? Number(options.planPrice) : stay.pricePerNight
+  const priceText = formatINR(effectiveRate)
   const guestCount = Number(selectedGuests)
   const guestsLine =
     Number.isFinite(guestCount) && guestCount > 0
       ? `Guests: ${guestCount} (max capacity: ${stay.maxGuests}).`
       : `Guests: Up to ${stay.maxGuests} guests (exact count to be confirmed).`
 
-  return [
+  const lines = [
     `Hi! I'm interested in booking ${stay.name} in ${stay.location}, Kodaikanal.`,
     `Stay type: ${stay.type}.`,
-    `Price: ${priceText} per night.`,
-    guestsLine,
-    'Please share availability and booking details.',
-  ].join('\n')
+  ]
+
+  if (options?.planName) {
+    lines.push(`Selected plan: ${options.planName}.`)
+  }
+
+  const nightCount = Number(options?.nights)
+  if (Number.isInteger(nightCount) && nightCount > 0) {
+    const nightWord = nightCount === 1 ? 'night' : 'nights'
+    const totalText = formatINR(effectiveRate * nightCount)
+    lines.push(
+      `Price: ${priceText} per night (${nightCount} ${nightWord} · indicative total ${totalText}).`,
+    )
+  } else {
+    lines.push(`Price: ${priceText} per night.`)
+  }
+
+  lines.push(guestsLine)
+  lines.push('Please share availability and booking details.')
+  return lines.join('\n')
 }
 
 export function buildWhatsAppUrl(
   stay = null,
   selectedGuests = null,
   whatsappNumber = siteConfig.booking.whatsappNumber,
+  options = {},
 ) {
   const normalized = normalizeWhatsAppNumber(whatsappNumber)
-  const message = buildInquiryMessage(stay, selectedGuests)
+  const message = buildInquiryMessage(stay, selectedGuests, options)
 
   if (!normalized) {
     return {

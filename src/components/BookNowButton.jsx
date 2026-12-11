@@ -9,13 +9,20 @@ import { useBookingNotice } from "./InquiryNoticeModal";
 export default function BookNowButton({
   stay = null,
   guests = null,
+  planName = null,
+  planPrice = null,
+  nights = null,
   label = "Book Now",
   variant = "primary",
   fullWidth = false,
   className = "",
 }) {
   const { openNotice } = useBookingNotice();
-  const { configured, url, message } = buildWhatsAppUrl(stay, guests);
+  const { configured, url, message } = buildWhatsAppUrl(stay, guests, undefined, {
+    planName,
+    planPrice,
+    nights,
+  });
 
   const classes = [
     "btn",

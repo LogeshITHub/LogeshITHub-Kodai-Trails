@@ -356,6 +356,8 @@ export default function HomePage() {
                   stays={filteredStays}
                   selectedGuests={filters.minGuests}
                   fromSearch={location.search}
+                  initialLimit={6}
+                  loadStep={6}
                   onClearFilters={handleClearFilters}
                 />
               </div>

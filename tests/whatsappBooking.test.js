@@ -73,6 +73,17 @@ describe('buildInquiryMessage', () => {
     )
   })
 
+  it('includes selected stay plan, nightly price, and nights subtotal when options provided', () => {
+    const message = buildInquiryMessage(sampleStay, 2, {
+      planName: 'Misty Ridge + Private Campfire Bundle',
+      planPrice: 3350,
+      nights: 3,
+    })
+    assert.ok(message.includes('Selected plan: Misty Ridge + Private Campfire Bundle.'))
+    assert.ok(message.includes('Price: ₹3,350 per night (3 nights · indicative total ₹10,050).'))
+    assert.equal(message.includes('₹₹'), false)
+  })
+
   it('builds general inquiry message when stay is null', () => {
     assert.equal(
       buildInquiryMessage(null),

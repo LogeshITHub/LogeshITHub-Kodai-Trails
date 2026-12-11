@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ArrowRight, Pause, Play, Search } from "lucide-react";
 import { siteConfig } from "../config/siteConfig";
-import { GUEST_FILTER_OPTIONS, STAY_TYPES } from "../data/stays";
+import { GUEST_FILTER_OPTIONS, STAYS, STAY_TYPES } from "../data/stays";
 import { formatINR } from "../utils/filterStays";
 import StayImage from "./StayImage";
 
@@ -271,6 +271,18 @@ export default function Hero({ filters, onApplyQuickSearch }) {
     });
   }
 
+  const inventorySummary = useMemo(() => {
+    const tents = STAYS.filter((s) => s.type === "Tent Stay");
+    const wooden = STAYS.filter((s) => s.type === "Wooden House");
+    const minTent = tents.length
+      ? formatINR(Math.min(...tents.map((s) => s.pricePerNight)))
+      : "₹2,200";
+    const minWooden = wooden.length
+      ? formatINR(Math.min(...wooden.map((s) => s.pricePerNight)))
+      : "₹4,500";
+    return `${tents.length} tent stays from ${minTent} · ${wooden.length} wooden houses from ${minWooden} per night`;
+  }, []);
+
   const activeStageKey =
     filters.stayType === "Tent Stay"
       ? "tent"
@@ -366,9 +378,7 @@ export default function Hero({ filters, onApplyQuickSearch }) {
 
           <p className="hero-subtitle">{siteConfig.hero.subtitle}</p>
 
-          <p className="hero-fact-line">
-            4 tent stays from ₹2,200 &middot; 3 wooden houses from ₹4,500 per night
-          </p>
+          <p className="hero-fact-line">{inventorySummary}</p>
 
           <div className="hero-cta-row">
             <button

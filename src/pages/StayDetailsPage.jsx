@@ -37,7 +37,7 @@ export default function StayDetailsPage() {
   }, [fromSearch]);
 
   const relatedStays = useMemo(
-    () => (stay ? getRelatedStays(STAYS, stay, 3) : []),
+    () => (stay ? getRelatedStays(STAYS, stay, Math.max(3, STAYS.length - 1)) : []),
     [stay]
   );
 
@@ -64,10 +64,10 @@ export default function StayDetailsPage() {
             <div className="container">
               <div className="section-heading-group">
                 <p className="section-eyebrow section-eyebrow--earth">
-                  CONTINUE EXPLORING
+                  Continue Exploring
                 </p>
                 <h2 id={relatedHeadingId} className="section-title">
-                  More Stays <span className="title-accent">in Kodaikanal</span>
+                  More stays in Kodaikanal
                 </h2>
               </div>
 
@@ -75,6 +75,8 @@ export default function StayDetailsPage() {
                 stays={relatedStays}
                 selectedGuests={initialGuests || 0}
                 fromSearch={fromSearch}
+                initialLimit={3}
+                loadStep={3}
               />
             </div>
           </section>
