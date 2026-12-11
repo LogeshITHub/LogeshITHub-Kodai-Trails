@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronUp, Clock, MapPin, MessageCircle, Phone } from "lucide-react";
+import { ChevronUp, Clock, MapPin, MessageCircle, Phone } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { siteConfig } from "../config/siteConfig";
 import { STAYS } from "../data/stays";
@@ -7,7 +7,6 @@ import {
   formatPhoneDisplay,
   normalizeWhatsAppNumber,
 } from "../utils/whatsappBooking";
-import BookNowButton from "./BookNowButton";
 import { useBookingNotice } from "./InquiryNoticeModal";
 
 const FOOTER_AREAS = [
@@ -39,10 +38,6 @@ export default function Footer() {
     navigate("/", { state: { scrollToTop: Date.now() } });
   }
 
-  function navigateContact() {
-    navigate("/contact", { state: { scrollToTop: Date.now() } });
-  }
-
   function navigateToSection(hash, search = "") {
     navigate(
       {
@@ -67,6 +62,19 @@ export default function Footer() {
 
   return (
     <footer className="site-footer">
+      <div className="footer-bg" aria-hidden="true">
+        {siteConfig.footer?.backgroundImage && (
+          <img
+            src={siteConfig.footer.backgroundImage}
+            alt=""
+            className="footer-bg-img"
+            loading="lazy"
+            decoding="async"
+          />
+        )}
+        <div className="footer-scrim" />
+      </div>
+
       <div className="container footer-grid">
         {/* Column 1: Brand & Contact */}
         <div className="footer-brand-col">
@@ -84,12 +92,12 @@ export default function Footer() {
               aria-hidden="true"
               focusable="false"
             >
-              <rect width="40" height="40" rx="11" fill="#18271F" />
+              <rect width="40" height="40" rx="11" fill="#242923" />
               <circle cx="29" cy="11.5" r="2.3" fill="#C5A46D" />
               <path
                 d="M6 29 L15 15 L22 24 L27 17.5 L34 29 Z"
-                fill="#A8B5A0"
-                opacity="0.35"
+                fill="#F6F2E9"
+                opacity="0.32"
               />
               <path d="M12 29 L20 14 L28 29 Z" fill="#F6F2E9" />
               <path d="M17.5 29 L20 22.5 L22.5 29 Z" fill="#9E462C" />
@@ -143,7 +151,7 @@ export default function Footer() {
           </ul>
         </div>
 
-        {/* Column 2: Stay Types & Experiences */}
+        {/* Column 2: Stays, Experiences & Estimator */}
         <div className="footer-col">
           <h3 className="footer-col-title">Stays &amp; Experiences</h3>
           <ul className="footer-links">
@@ -207,6 +215,15 @@ export default function Footer() {
                 Why Kodai Trails
               </button>
             </li>
+            <li>
+              <Link
+                to="/contact#estimate"
+                state={{ scrollTrigger: Date.now() }}
+                className="footer-link-btn"
+              >
+                Contact &amp; Estimator
+              </Link>
+            </li>
           </ul>
         </div>
 
@@ -231,48 +248,6 @@ export default function Footer() {
               </li>
             ))}
           </ul>
-        </div>
-
-        {/* Column 4: Direct Inquiry Card */}
-        <div className="footer-col">
-          <div className="footer-inquiry-card">
-            <h3 className="footer-col-title footer-col-title--card">
-              Direct Inquiry
-            </h3>
-            <p className="footer-helper">
-              Confirm seasonal tariffs and dates directly on WhatsApp — zero
-              booking fees or call centres.
-            </p>
-            <div className="footer-inquiry-action">
-              <BookNowButton
-                stay={null}
-                label="Chat on WhatsApp"
-                variant="primary"
-                fullWidth
-              />
-            </div>
-            <div className="footer-card-sublinks">
-              <Link
-                to="/contact#estimate"
-                state={{ scrollTrigger: Date.now() }}
-                className="footer-estimate-link"
-              >
-                <span>Estimate Your Stay</span>
-                <ArrowRight size={15} aria-hidden="true" />
-              </Link>
-              <Link
-                to="/contact"
-                className="footer-estimate-link"
-                onClick={(event) => {
-                  event.preventDefault();
-                  navigateContact();
-                }}
-              >
-                <span>Contact &amp; Directions</span>
-                <ArrowRight size={15} aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
         </div>
       </div>
 

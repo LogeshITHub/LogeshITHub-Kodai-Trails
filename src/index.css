@@ -4471,12 +4471,38 @@ textarea {
   color: var(--color-charcoal);
 }
 
-/* Footer — Two-Tone Deep Forest & Warm Gold */
+/* Footer — Misty Pine Backdrop & Neutral Charcoal Scrim */
 .site-footer {
-  background-color: #22372c;
+  position: relative;
+  overflow: hidden;
+  background-color: #141615;
   color: var(--color-cream);
   padding-top: 68px;
-  border-top: 1px solid rgba(197, 164, 109, 0.24);
+  border-top: 1px solid rgba(246, 242, 233, 0.14);
+}
+
+.footer-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.footer-bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.footer-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(15, 18, 17, 0.78) 0%,
+    rgba(15, 18, 17, 0.88) 100%
+  );
 }
 
 .site-footer :focus-visible {
@@ -4485,6 +4511,8 @@ textarea {
 }
 
 .footer-grid {
+  position: relative;
+  z-index: 2;
   display: grid;
   grid-template-columns: 1fr;
   gap: 36px;
@@ -4575,10 +4603,6 @@ textarea {
   margin-bottom: 16px;
 }
 
-.footer-col-title--card {
-  margin-bottom: 10px;
-}
-
 .footer-links {
   list-style: none;
   margin: 0;
@@ -4595,7 +4619,7 @@ textarea {
   border: none;
   padding: 6px 0;
   min-height: 36px;
-  color: rgba(246, 242, 233, 0.86);
+  color: rgba(246, 242, 233, 0.88);
   font-size: 0.9375rem;
   text-align: left;
   cursor: pointer;
@@ -4608,63 +4632,11 @@ textarea {
   text-underline-offset: 4px;
 }
 
-.footer-inquiry-card {
-  background-color: #1b2d24;
-  border: 1px solid rgba(197, 164, 109, 0.24);
-  border-radius: var(--radius-lg);
-  padding: 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.footer-helper {
-  color: #b7c2b1;
-  font-size: 0.875rem;
-  line-height: 1.58;
-  margin-bottom: 0;
-}
-
-.footer-inquiry-action {
-  margin-bottom: 2px;
-}
-
-.footer-card-sublinks {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding-top: 8px;
-  border-top: 1px solid rgba(168, 181, 160, 0.16);
-}
-
-.footer-estimate-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 0;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: #d1b47f;
-  transition: color 180ms ease;
-}
-
-.footer-estimate-link svg {
-  transition: transform 180ms ease;
-}
-
-.footer-estimate-link:hover {
-  color: var(--color-cream);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.footer-estimate-link:hover svg {
-  transform: translateX(3px);
-}
-
 .footer-bottom {
-  background-color: #18271f;
-  border-top: 1px solid rgba(168, 181, 160, 0.16);
+  position: relative;
+  z-index: 2;
+  background-color: rgba(12, 14, 13, 0.56);
+  border-top: 1px solid rgba(246, 242, 233, 0.14);
   padding-block: 24px;
 }
 
@@ -4673,7 +4645,7 @@ textarea {
   flex-direction: column;
   gap: 16px;
   font-size: 0.8125rem;
-  color: rgba(246, 242, 233, 0.78);
+  color: rgba(246, 242, 233, 0.82);
 }
 
 .footer-legal {
@@ -4691,7 +4663,7 @@ textarea {
 
 .footer-disclaimer {
   font-size: 0.8125rem;
-  color: #a8b5a0;
+  color: rgba(246, 242, 233, 0.72);
 }
 
 .footer-social-circles {
@@ -4708,8 +4680,8 @@ textarea {
   height: 40px;
   padding: 0;
   border-radius: 50%;
-  background-color: #22372c;
-  border: 1px solid rgba(168, 181, 160, 0.25);
+  background-color: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   color: var(--color-cream);
   cursor: pointer;
   transition: background-color 180ms ease, border-color 180ms ease,
@@ -4719,7 +4691,7 @@ textarea {
 .footer-social-circle:hover {
   background-color: #c5a46d;
   border-color: #c5a46d;
-  color: #18271f;
+  color: #141615;
   transform: translateY(-2px);
 }
 
@@ -5026,8 +4998,8 @@ textarea {
   }
 
   .footer-grid {
-    grid-template-columns: 1.35fr 1fr 1fr 1.15fr;
-    gap: 40px;
+    grid-template-columns: 1.45fr 1fr 1fr;
+    gap: 48px;
   }
 
   .contact-hero {

@@ -48,4 +48,9 @@ export const siteConfig = {
     alt: 'Misty pine forest canopy in the Kodaikanal hills',
     imageAlt: 'Misty pine forest canopy in the Kodaikanal hills',
   },
+  footer: {
+    backgroundImage:
+      'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1800&q=85',
+    backgroundAlt: 'Misty Kodaikanal pine woodland at twilight',
+  },
 }
