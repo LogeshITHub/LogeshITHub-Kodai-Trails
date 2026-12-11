@@ -56,7 +56,7 @@ export const siteConfig = {
     stampText: 'KODAI TRAILS \u2022 CUSTOMER STAYS \u2022 KODAIKANAL \u2022 HILLS \u2022 ',
     gifUrl: '/media/customer-stay.gif',
     gifAlt:
-      'Animated reel of guest stay moments across canvas tent camps, campfires, and wooden cottages in Kodaikanal',
+      'Custom illustrated animation of a guest arriving at a Kodaikanal canvas tent stay, sipping coffee in morning mist, enjoying the mountain breeze, and relaxing by an evening campfire',
     fallbackImage:
       'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?auto=format&fit=crop&w=900&q=80',
   },

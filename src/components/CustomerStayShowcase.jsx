@@ -9,8 +9,8 @@ function clamp(value, min, max) {
 
 /**
  * Centered editorial Customer Stay showcase featuring a circular GIF medallion
- * that continuously rotates 0°–360° directly linked to vertical scroll progress
- * (reversing when scrolling upward) and respects prefers-reduced-motion.
+ * that continuously rotates a full 360° (-180° to +180°, landing upright at 0°
+ * when centered in the viewport) linked to vertical scroll progress.
  */
 export default function CustomerStayShowcase({ onBrowseStays }) {
   const headingId = useId();
@@ -42,7 +42,7 @@ export default function CustomerStayShowcase({ onBrowseStays }) {
       if (totalTravel <= 0) return;
 
       const progress = clamp((viewportHeight - rect.top) / totalTravel, 0, 1);
-      setRotationDeg(Number((progress * 360).toFixed(2)));
+      setRotationDeg(Number(((progress - 0.5) * 360).toFixed(2)));
     };
 
     const scheduleUpdate = () => {
