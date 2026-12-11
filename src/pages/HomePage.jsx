@@ -3,6 +3,7 @@ import { SlidersHorizontal, X } from "lucide-react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import AboutKodaikanal from "../components/AboutKodaikanal";
 import CloseCtaBand from "../components/CloseCtaBand";
+import CustomerStayShowcase from "../components/CustomerStayShowcase";
 import DaysOnTheStay from "../components/DaysOnTheStay";
 import Footer from "../components/Footer";
 import Hero from "../components/Hero";
@@ -86,6 +87,7 @@ export default function HomePage() {
     const id = hash.replace(/^#/, "");
     if (
       id === "explore-stays" ||
+      id === "customer-stays" ||
       id === "days-on-the-stay" ||
       id === "about" ||
       id === "reviews"
@@ -364,6 +366,10 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        <CustomerStayShowcase
+          onBrowseStays={() => handleSelectCategory("Tent Stay")}
+        />
 
         <DaysOnTheStay />
 
