@@ -17,7 +17,6 @@ import {
   PawPrint,
   ShieldCheck,
   Sparkles,
-  Star,
   Thermometer,
   Users,
   Wifi,
@@ -25,7 +24,6 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { siteConfig } from "../config/siteConfig";
-import { GUEST_REVIEWS } from "../data/reviews";
 import { formatINR } from "../utils/filterStays";
 import { useFocusTrap } from "../utils/useFocusTrap";
 import BookNowButton from "./BookNowButton";
@@ -36,7 +34,6 @@ const DETAIL_TABS = [
   { id: "amenities", label: "Amenities" },
   { id: "rules", label: "Stay Rules" },
   { id: "about-stay", label: "About" },
-  { id: "reviews-breakdown", label: "Ratings" },
   { id: "plans", label: "Stay Plans" },
   { id: "location-stay", label: "Location" },
 ];
@@ -63,26 +60,6 @@ function getAmenityIcon(amenity) {
     default:
       return Sparkles;
   }
-}
-
-function getRatingLabel(rating) {
-  if (rating >= 4.8) return "EXCEPTIONAL";
-  if (rating >= 4.6) return "EXCELLENT";
-  return "VERY GOOD";
-}
-
-function buildRatingBars(rating) {
-  const base = Number(rating) || 4.6;
-  const five = base >= 4.8 ? 72 : base >= 4.6 ? 62 : 54;
-  const four = base >= 4.8 ? 20 : 26;
-  const three = 100 - five - four - 3;
-  return [
-    { star: 5, percent: five },
-    { star: 4, percent: four },
-    { star: 3, percent: Math.max(4, three) },
-    { star: 2, percent: 2 },
-    { star: 1, percent: 1 },
-  ];
 }
 
 function scrollToDetailSection(id) {
@@ -146,29 +123,11 @@ export default function StayDetails({
   const guestOptions = Array.from({ length: stay.maxGuests }, (_, i) => i + 1);
   const nightOptions = [1, 2, 3, 4, 5, 6, 7];
 
-  const hasOffer =
-    Number(stay.originalPrice) > Number(stay.pricePerNight) &&
-    Number(stay.pricePerNight) > 0;
-  const discountPercent = hasOffer
-    ? Math.round(
-        ((stay.originalPrice - stay.pricePerNight) / stay.originalPrice) * 100
-      )
-    : 0;
   const totalForSelectedNights = stay.pricePerNight * selectedNights;
-  const savingsForSelectedNights = hasOffer
-    ? (stay.originalPrice - stay.pricePerNight) * selectedNights
-    : 0;
 
   const hasBreakfast = stay.amenities.includes("Breakfast Included");
   const hasCampfire = stay.amenities.includes("Campfire Pit");
   const isPetFriendly = stay.amenities.includes("Pet Friendly");
-  const ratingValue = typeof stay.rating === "number" ? stay.rating : 4.7;
-  const ratingBars = buildRatingBars(ratingValue);
-  const matchingReviews = GUEST_REVIEWS.filter(
-    (review) => review.stayId === stay.id
-  );
-  const featuredReviews =
-    matchingReviews.length > 0 ? matchingReviews : GUEST_REVIEWS.slice(0, 2);
   const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
     `${stay.location}, Kodaikanal, Tamil Nadu`
   )}`;
@@ -218,7 +177,7 @@ export default function StayDetails({
           <div className="detail-subnav-cta">
             <span className="detail-subnav-price">
               {formatINR(stay.pricePerNight)}
-              <span>/night</span>
+              <span> / night</span>
             </span>
             <BookNowButton
               stay={stay}
@@ -252,24 +211,8 @@ export default function StayDetails({
                 </span>
                 {stay.featured && (
                   <span className="stay-top-pick-badge stay-top-pick-badge--inline">
-                    TOP PICKS
+                    Featured Stay
                   </span>
-                )}
-                {typeof stay.rating === "number" && (
-                  <button
-                    type="button"
-                    className="detail-rating-pill detail-rating-jump"
-                    onClick={() => handleTabClick("reviews-breakdown")}
-                  >
-                    <span className="stay-rating-score">
-                      {stay.rating.toFixed(1)}
-                    </span>
-                    {stay.ratingCountLabel && (
-                      <span className="stay-rating-count">
-                        {stay.ratingCountLabel}
-                      </span>
-                    )}
-                  </button>
                 )}
               </div>
 
@@ -524,16 +467,6 @@ export default function StayDetails({
                   </span>
                   <span className="inquiry-price-unit">/ night</span>
                 </div>
-                {discountPercent > 0 && (
-                  <div className="stay-card-offer-row">
-                    <span className="stay-card-original-price">
-                      {formatINR(stay.originalPrice)}
-                    </span>
-                    <span className="stay-card-offer-badge">
-                      {discountPercent}% off
-                    </span>
-                  </div>
-                )}
               </div>
 
               <div className="inquiry-controls-grid">
@@ -586,12 +519,6 @@ export default function StayDetails({
                   </span>
                   <strong>{formatINR(totalForSelectedNights)}</strong>
                 </div>
-                {savingsForSelectedNights > 0 && (
-                  <p className="inquiry-savings-note">
-                    You save {formatINR(savingsForSelectedNights)} with current
-                    offer
-                  </p>
-                )}
               </div>
 
               <BookNowButton
@@ -613,81 +540,6 @@ export default function StayDetails({
             </div>
           </aside>
         </div>
-
-        {/* Full-Width Section: Ratings Breakdown & Guest Stories */}
-        <section
-          id="reviews-breakdown"
-          className="detail-full-section"
-          aria-label="Guest ratings and impressions"
-        >
-          <div className="detail-full-header">
-            <h2 className="detail-section-title">
-              Guest ratings &amp; impressions
-            </h2>
-            <p className="detail-full-sub">
-              Illustrative rating summary and traveler notes for {stay.name}.
-            </p>
-          </div>
-
-          <div className="detail-ratings-grid">
-            <div className="detail-rating-summary-card">
-              <div className="detail-rating-big-row">
-                <span className="detail-rating-big-score">
-                  {ratingValue.toFixed(1)}
-                </span>
-                <div>
-                  <span className="detail-rating-badge-label">
-                    {getRatingLabel(ratingValue)}
-                  </span>
-                  <p className="detail-rating-total-count">
-                    Based on {stay.ratingCountLabel || "guest impressions"}
-                  </p>
-                </div>
-              </div>
-
-              <div className="detail-rating-bars">
-                {ratingBars.map((bar) => (
-                  <div key={bar.star} className="detail-rating-bar-row">
-                    <span className="detail-rating-star-label">
-                      <Star
-                        size={13}
-                        fill="#D99B26"
-                        color="#D99B26"
-                        aria-hidden="true"
-                      />
-                      <span>{bar.star}</span>
-                    </span>
-                    <div className="detail-rating-track" aria-hidden="true">
-                      <div
-                        className="detail-rating-fill"
-                        style={{ width: `${bar.percent}%` }}
-                      />
-                    </div>
-                    <span className="detail-rating-pct">{bar.percent}%</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="detail-reviews-stack">
-              {featuredReviews.map((review) => (
-                <article key={review.id} className="detail-review-snippet">
-                  <div className="detail-review-snippet-top">
-                    <div>
-                      <strong>{review.reviewerName}</strong>
-                      <span> &middot; {review.reviewerCity}</span>
-                    </div>
-                    <span className="stay-rating-score">5.0</span>
-                  </div>
-                  <p className="detail-review-snippet-quote">
-                    &ldquo;{review.quote}&rdquo;
-                  </p>
-                  <p className="detail-review-snippet-meta">{review.stayNote}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
 
         {/* Full-Width Section: Stay Plans */}
         <section

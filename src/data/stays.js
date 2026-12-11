@@ -184,7 +184,7 @@ export const STAYS = [
     featured: false,
     images: [
       {
-        url: 'https://images.unsplash.com/photo-1445308394109-4ec2920981b1?auto=format&fit=crop&w=1200&q=80',
+        url: 'https://images.unsplash.com/photo-1537905569824-f89f14cceb68?auto=format&fit=crop&w=1200&q=80',
         alt: 'Spacious glamping tent tucked inside a serene pine forest clearing',
       },
       {
@@ -231,11 +231,11 @@ export const STAYS = [
     featured: true,
     images: [
       {
-        url: 'https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=1200&q=80',
+        url: 'https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?auto=format&fit=crop&w=1200&q=80',
         alt: 'Handcrafted wooden cottage set among mountain pines and hill mist',
       },
       {
-        url: 'https://images.unsplash.com/photo-1449158743715-0a90ebb6d2d8?auto=format&fit=crop&w=1200&q=80',
+        url: 'https://images.unsplash.com/photo-1542718610-a1d656d1884c?auto=format&fit=crop&w=1200&q=80',
         alt: 'Timber cabin exterior framed by evergreen trees on a hillside',
       },
       {
@@ -332,7 +332,7 @@ export const STAYS = [
         alt: 'Pinewood cottage veranda opening onto misty forest slopes',
       },
       {
-        url: 'https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=1200&q=80',
+        url: 'https://images.unsplash.com/photo-1542718610-a1d656d1884c?auto=format&fit=crop&w=1200&q=80',
         alt: 'Timber cabin roofline framed by tall hill evergreens',
       },
       {

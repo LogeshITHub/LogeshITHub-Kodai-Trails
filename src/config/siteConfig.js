@@ -10,7 +10,7 @@ export const siteConfig = {
     inquiryHoursNote: 'Inquiries answered daily, 9:00 AM – 8:00 PM IST',
   },
   hero: {
-    eyebrow: 'KODAIKANAL · TAMIL NADU',
+    eyebrow: 'Kodaikanal, Western Ghats',
     headline: 'Find Your Escape in the Hills.',
     subtitle:
       'Handpicked canvas tent stays and quiet timber houses nestled across Kodaikanal’s pine ridges, shola valleys, and mist-wrapped slopes.',
@@ -29,8 +29,8 @@ export const siteConfig = {
     },
     wooden: {
       image:
-        'https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=1200&q=80',
-      alt: 'Warm timber cottage nestled amidst dense evergreen mountain woods',
+        'https://images.unsplash.com/photo-1542718610-a1d656d1884c?auto=format&fit=crop&w=1200&q=80',
+      alt: 'Handcrafted wooden cottage nestled amidst dense evergreen mountain woods',
       description:
         'Handcrafted timber cottages and hillside chalets built for slow mornings, valley vistas, and fireside rest.',
     },

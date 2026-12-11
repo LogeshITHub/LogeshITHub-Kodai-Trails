@@ -2,12 +2,13 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { SlidersHorizontal, X } from "lucide-react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import AboutKodaikanal from "../components/AboutKodaikanal";
+import CloseCtaBand from "../components/CloseCtaBand";
 import DaysOnTheStay from "../components/DaysOnTheStay";
 import Footer from "../components/Footer";
-import GuestReviews from "../components/GuestReviews";
 import Hero from "../components/Hero";
 import Navbar from "../components/Navbar";
 import PopularDestinations from "../components/PopularDestinations";
+import StayCategories from "../components/StayCategories";
 import StayFilters from "../components/StayFilters";
 import StayGrid from "../components/StayGrid";
 import { SORT_OPTIONS, STAYS, getUniqueLocations } from "../data/stays";
@@ -146,6 +147,17 @@ export default function HomePage() {
     [filters, setSearchParams]
   );
 
+  const handleSelectCategory = useCallback(
+    (stayType) => {
+      const nextFilters = { ...filters, stayType };
+      setSearchParams(serializeFiltersToSearchParams(nextFilters));
+      window.requestAnimationFrame(() => {
+        scrollToSection("explore-stays");
+      });
+    },
+    [filters, setSearchParams]
+  );
+
   const handleSelectDestination = useCallback(
     (area) => {
       const nextFilters = { ...filters, location: area };
@@ -228,6 +240,12 @@ export default function HomePage() {
           onApplyQuickSearch={handleApplyQuickSearch}
         />
 
+        <StayCategories
+          stays={STAYS}
+          activeType={filters.stayType}
+          onSelectType={handleSelectCategory}
+        />
+
         <PopularDestinations
           stays={STAYS}
           activeLocation={filters.location}
@@ -243,10 +261,10 @@ export default function HomePage() {
             <div className="explore-header">
               <div>
                 <p className="section-eyebrow section-eyebrow--earth">
-                  CURATED COLLECTION
+                  Curated collection
                 </p>
                 <h2 id={exploreHeadingId} className="section-title">
-                  Explore Kodaikanal <span className="title-accent">Stays</span>
+                  Explore Kodaikanal Stays
                 </h2>
                 <p className="explore-count" aria-live="polite">
                   Showing {filteredStays.length} of {STAYS.length}{" "}
@@ -349,7 +367,7 @@ export default function HomePage() {
 
         <AboutKodaikanal />
 
-        <GuestReviews />
+        <CloseCtaBand />
       </main>
 
       <Footer />

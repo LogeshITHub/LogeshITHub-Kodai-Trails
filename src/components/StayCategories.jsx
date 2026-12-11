@@ -1,72 +1,89 @@
 import { useId } from "react";
 import { ArrowRight } from "lucide-react";
 import { siteConfig } from "../config/siteConfig";
-import { useScrollReveal } from "../utils/useScrollReveal";
+import { formatINR } from "../utils/filterStays";
 import StayImage from "./StayImage";
 
 export default function StayCategories({ stays, activeType, onSelectType }) {
   const headingId = useId();
-  const { ref, isVisible } = useScrollReveal();
 
-  const tentCount = stays.filter((stay) => stay.type === "Tent Stay").length;
-  const woodenCount = stays.filter((stay) => stay.type === "Wooden House").length;
-  const allCount = stays.length;
+  const tentStays = stays.filter((stay) => stay.type === "Tent Stay");
+  const woodenHouses = stays.filter((stay) => stay.type === "Wooden House");
+
+  const minTentPrice =
+    tentStays.length > 0
+      ? Math.min(...tentStays.map((stay) => stay.pricePerNight))
+      : 2200;
+  const minWoodenPrice =
+    woodenHouses.length > 0
+      ? Math.min(...woodenHouses.map((stay) => stay.pricePerNight))
+      : 4500;
 
   const categories = [
     {
       type: "Tent Stay",
+      eyebrow: "Canvas Camps & Glamping",
       title: "Tent Stays",
-      count: tentCount,
+      count: tentStays.length,
+      priceFrom: formatINR(minTentPrice),
+      highlights: ["Morning mist", "Campfire nights", "Pine ridges"],
       image: siteConfig.categories.tent.image,
       alt:
         siteConfig.categories.tent.alt ||
         "Canvas tent stay nestled among Kodaikanal pines",
       description: siteConfig.categories.tent.description,
+      ctaLabel: `Explore ${tentStays.length} Tent Stays`,
     },
     {
       type: "Wooden House",
+      eyebrow: "Timber Cottages & Chalets",
       title: "Wooden Houses",
-      count: woodenCount,
+      count: woodenHouses.length,
+      priceFrom: formatINR(minWoodenPrice),
+      highlights: ["Private decks", "Room heaters", "Valley vistas"],
       image: siteConfig.categories.wooden.image,
       alt:
         siteConfig.categories.wooden.alt ||
-        "Warm timber cottage overlooking Kodaikanal valley",
+        "Handcrafted wooden cottage overlooking Kodaikanal valley",
       description: siteConfig.categories.wooden.description,
-    },
-    {
-      type: "All",
-      title: "All Stays",
-      count: allCount,
-      image: siteConfig.categories.all.image,
-      alt:
-        siteConfig.categories.all.alt ||
-        "Misty forested hills and sanctuaries across Kodaikanal",
-      description: siteConfig.categories.all.description,
+      ctaLabel: `Explore ${woodenHouses.length} Wooden Houses`,
     },
   ];
 
   return (
     <section
-      ref={ref}
-      className={`categories-section reveal${isVisible ? " is-visible" : ""}`}
+      className="categories-section"
       aria-labelledby={headingId}
     >
       <div className="container">
-        <div className="section-heading-group">
-          <p className="section-eyebrow">CURATED STAYS</p>
-          <h2 id={headingId} className="section-title">
-            Choose Your Way <span className="title-accent">to Unwind</span>
-          </h2>
+        <div className="categories-header-row">
+          <div>
+            <p className="section-eyebrow">Stay Styles</p>
+            <h2 id={headingId} className="section-title">
+              Two ways to wake in Kodaikanal
+            </h2>
+          </div>
+
+          <button
+            type="button"
+            className="categories-all-link"
+            onClick={() => onSelectType("All")}
+          >
+            <span>Browse all {stays.length} curated stays</span>
+            <ArrowRight size={16} aria-hidden="true" />
+          </button>
         </div>
 
-        <div className="categories-grid">
+        <div className="categories-grid categories-grid--two">
           {categories.map((cat) => {
             const isActive = activeType === cat.type;
             return (
               <button
                 key={cat.type}
                 type="button"
-                className={`category-card${isActive ? " is-active" : ""}`}
+                className={`category-card category-card--editorial${
+                  isActive ? " is-active" : ""
+                }`}
                 aria-pressed={isActive}
                 onClick={() => onSelectType(cat.type)}
               >
@@ -74,13 +91,15 @@ export default function StayCategories({ stays, activeType, onSelectType }) {
                   <StayImage
                     src={cat.image}
                     alt={cat.alt}
-                    aspectRatio="4 / 3"
+                    aspectRatio="16 / 10"
                   />
                   <span className="category-count-badge">
-                    {cat.count} {cat.count === 1 ? "Stay" : "Stays"}
+                    {cat.count} {cat.count === 1 ? "Stay" : "Stays"} &middot; From{" "}
+                    {cat.priceFrom}/night
                   </span>
                 </div>
                 <div className="category-card-body">
+                  <span className="category-card-eyebrow">{cat.eyebrow}</span>
                   <div className="category-card-top">
                     <h3 className="category-card-title">{cat.title}</h3>
                     <ArrowRight
@@ -90,6 +109,12 @@ export default function StayCategories({ stays, activeType, onSelectType }) {
                     />
                   </div>
                   <p className="category-card-desc">{cat.description}</p>
+                  <div className="category-card-footer">
+                    <span className="category-card-highlights">
+                      {cat.highlights.join(" · ")}
+                    </span>
+                    <span className="category-card-cta">{cat.ctaLabel}</span>
+                  </div>
                 </div>
               </button>
             );

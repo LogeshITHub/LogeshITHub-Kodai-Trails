@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useScrollReveal } from "../utils/useScrollReveal";
 import StayImage from "./StayImage";
 
 const FEATURED_DESTINATIONS = [
@@ -48,7 +47,6 @@ export default function PopularDestinations({
   onSelectDestination,
 }) {
   const headingId = useId();
-  const { ref, isVisible } = useScrollReveal();
   const trackRef = useRef(null);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(true);
@@ -101,18 +99,17 @@ export default function PopularDestinations({
 
   return (
     <section
-      ref={ref}
-      className={`destinations-section reveal${isVisible ? " is-visible" : ""}`}
+      className="destinations-section"
       aria-labelledby={headingId}
     >
       <div className="container">
         <div className="destinations-header">
           <div>
             <p className="section-eyebrow section-eyebrow--earth">
-              EXPLORE KODAIKANAL AREAS
+              Areas in Kodaikanal
             </p>
             <h2 id={headingId} className="section-title destinations-title">
-              Popular <span className="title-accent">destinations</span>
+              Popular destinations
             </h2>
           </div>
 

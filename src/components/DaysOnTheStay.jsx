@@ -1,7 +1,6 @@
 import { useId } from "react";
 import {
   ArrowRight,
-  Coffee,
   Compass,
   Flame,
   Mountain,
@@ -10,7 +9,6 @@ import {
 } from "lucide-react";
 import { siteConfig } from "../config/siteConfig";
 import { STAYS } from "../data/stays";
-import { useScrollReveal } from "../utils/useScrollReveal";
 import StayImage from "./StayImage";
 
 const PILL_TAGS = [
@@ -42,23 +40,20 @@ const DETAIL_ITEMS = [
 
 const STRIP_TILES = [
   {
-    eyebrow: "FOREST TRAILS",
+    eyebrow: "Forest Trails",
     caption: "Morning walks beneath towering Kodaikanal pine canopies.",
-    icon: Trees,
     image: STAYS[3]?.images?.[0],
     fallbackAlt: "Pine woodland trail around a Kodaikanal glamping clearing",
   },
   {
-    eyebrow: "TIMBER DECKS",
+    eyebrow: "Timber Decks",
     caption: "Slow afternoon filter coffee overlooking misty valley slopes.",
-    icon: Coffee,
     image: STAYS[4]?.images?.[0],
     fallbackAlt: "Handcrafted wooden cottage set among mountain pines",
   },
   {
-    eyebrow: "EVENINGS",
+    eyebrow: "Evenings",
     caption: "Warm campfire stories and stargazing beside your tent.",
-    icon: Flame,
     image: STAYS[2]?.images?.[1] || STAYS[1]?.images?.[0],
     fallbackAlt: "Elevated canvas tent camp beside evergreen trees at dusk",
   },
@@ -76,8 +71,6 @@ function scrollToExploreStays() {
 
 export default function DaysOnTheStay() {
   const headingId = useId();
-  const stampPathId = useId();
-  const { ref, isVisible } = useScrollReveal();
 
   const mainPhotoSrc =
     siteConfig.categories?.tent?.image || STAYS[0]?.images?.[0]?.url;
@@ -89,87 +82,27 @@ export default function DaysOnTheStay() {
   return (
     <section
       id="days-on-the-stay"
-      ref={ref}
-      className={`days-section reveal${isVisible ? " is-visible" : ""}`}
+      className="days-section"
       aria-labelledby={headingId}
     >
       <div className="container">
         <div className="days-top">
           <div className="days-visual">
-            <div className="days-frame" aria-hidden="true" />
-
             <div className="days-photo-wrap">
               <StayImage
                 src={mainPhotoSrc}
                 alt={mainPhotoAlt}
+                aspectRatio="4 / 4"
                 className="days-main-photo"
               />
-
-              <div className="days-chip">
-                <span className="days-chip-dot" aria-hidden="true" />
-                <span>Morning mist &middot; 6:30 AM</span>
-              </div>
-            </div>
-
-            <div className="days-stamp" aria-hidden="true">
-              <svg
-                viewBox="0 0 120 120"
-                className="days-stamp-svg"
-                focusable="false"
-              >
-                <defs>
-                  <path
-                    id={stampPathId}
-                    d="M 60, 60 m -43, 0 a 43,43 0 1,1 86,0 a 43,43 0 1,1 -86,0"
-                  />
-                </defs>
-                <text className="days-stamp-text">
-                  <textPath href={`#${stampPathId}`} startOffset="0%">
-                    MISTY RIDGES &middot; CAMPFIRE NIGHTS &middot;{" "}
-                  </textPath>
-                </text>
-              </svg>
-              <span className="days-stamp-center">
-                <Trees size={24} strokeWidth={1.85} />
-              </span>
-            </div>
-
-            <div className="days-stat-badge">
-              <span className="days-stat-icon" aria-hidden="true">
-                <Mountain size={20} />
-              </span>
-              <div className="days-stat-copy">
-                <strong className="days-stat-value">2,133 m</strong>
-                <span className="days-stat-label">
-                  elevation across misty Kodaikanal hills &amp; shola ridges
-                </span>
-              </div>
             </div>
           </div>
 
           <div className="days-content">
-            <p className="days-eyebrow">DAYS ON THE STAY</p>
+            <p className="days-eyebrow">Curated Experiences</p>
 
             <h2 id={headingId} className="section-title days-title">
-              Something to feel{" "}
-              <span className="title-accent days-underline-word">
-                every single day.
-                <svg
-                  viewBox="0 0 240 14"
-                  fill="none"
-                  className="days-squiggle"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
-                  focusable="false"
-                >
-                  <path
-                    d="M2 9.5C38 2.5 72 12.5 114 6.5C156 0.5 196 11.5 238 4.5"
-                    stroke="currentColor"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </span>
+              Life at 2,133 metres in the Kodai hills
             </h2>
 
             <p className="days-lead">
@@ -213,40 +146,32 @@ export default function DaysOnTheStay() {
             <div className="days-cta-wrap">
               <button
                 type="button"
-                className="btn days-cta"
+                className="btn btn--primary"
                 onClick={scrollToExploreStays}
               >
                 <span>Explore All Stays</span>
-                <span className="days-cta-badge" aria-hidden="true">
-                  <ArrowRight size={16} />
-                </span>
+                <ArrowRight size={16} aria-hidden="true" />
               </button>
             </div>
           </div>
         </div>
 
         <div className="days-strip">
-          {STRIP_TILES.map((tile) => {
-            const Icon = tile.icon;
-            return (
-              <figure key={tile.eyebrow} className="days-tile">
-                <StayImage
-                  src={tile.image?.url}
-                  alt={tile.image?.alt || tile.fallbackAlt}
-                  className="days-tile-media"
-                />
-                <figcaption className="days-tile-caption">
-                  <span className="days-tile-icon" aria-hidden="true">
-                    <Icon size={17} />
-                  </span>
-                  <div className="days-tile-copy">
-                    <span className="days-tile-eyebrow">{tile.eyebrow}</span>
-                    <p className="days-tile-text">{tile.caption}</p>
-                  </div>
-                </figcaption>
-              </figure>
-            );
-          })}
+          {STRIP_TILES.map((tile) => (
+            <figure key={tile.eyebrow} className="days-tile">
+              <StayImage
+                src={tile.image?.url}
+                alt={tile.image?.alt || tile.fallbackAlt}
+                aspectRatio="4 / 3"
+                className="days-tile-media"
+              />
+              <div className="days-tile-scrim" aria-hidden="true" />
+              <figcaption className="days-tile-caption">
+                <span className="days-tile-eyebrow">{tile.eyebrow}</span>
+                <p className="days-tile-text">{tile.caption}</p>
+              </figcaption>
+            </figure>
+          ))}
         </div>
       </div>
     </section>

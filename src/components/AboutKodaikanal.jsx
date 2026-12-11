@@ -1,15 +1,14 @@
 import { useId } from "react";
-import { CloudFog, Flame, Home, Mountain, Trees } from "lucide-react";
+import { CloudFog, Flame, Home, Trees } from "lucide-react";
 import { siteConfig } from "../config/siteConfig";
-import { useScrollReveal } from "../utils/useScrollReveal";
 import StayImage from "./StayImage";
 
 const PILLARS = [
   {
     icon: CloudFog,
-    title: "Misty Mornings",
+    title: "Cloud-Line Dawns",
     description:
-      "Wake above drifting valley clouds in quiet ridges around Vattakanal and Poombarai.",
+      "Wake above drifting valley clouds across quiet ridges around Vattakanal and Poombarai.",
   },
   {
     icon: Trees,
@@ -33,13 +32,11 @@ const PILLARS = [
 
 export default function AboutKodaikanal() {
   const headingId = useId();
-  const { ref, isVisible } = useScrollReveal();
 
   return (
     <section
       id="about"
-      ref={ref}
-      className={`about-section reveal${isVisible ? " is-visible" : ""}`}
+      className="about-section"
       aria-labelledby={headingId}
     >
       <div className="container about-grid">
@@ -54,28 +51,20 @@ export default function AboutKodaikanal() {
             aspectRatio="4 / 3"
             className="about-image"
           />
-          <div className="about-elevation-pill">
-            <Mountain
-              size={15}
-              className="about-elevation-icon"
-              aria-hidden="true"
-            />
-            <span>2,133m &middot; Western Ghats</span>
-          </div>
         </div>
 
         <div className="about-content">
           <p className="section-eyebrow section-eyebrow--earth">
-            THE KODAIKANAL EXPERIENCE
+            Why Kodai Trails
           </p>
           <h2 id={headingId} className="section-title">
-            Slow Mornings <span className="title-accent">Above the Clouds</span>
+            Quiet hill stays shaped by wood, canvas, and open sky
           </h2>
           <p className="about-lead">
-            Tucked across Kodaikanal&apos;s quieter ridges—from Mannavanur meadows
-            to Vattakanal&apos;s pine terraces—our curated collection celebrates
-            stays shaped by wood, canvas, and open mountain horizons rather than
-            crowded hotel corridors.
+            Tucked across Kodaikanal&apos;s quieter ridges at 2,133 metres—from
+            Mannavanur meadows to Vattakanal&apos;s pine terraces—our curated
+            collection focuses on serene surroundings rather than crowded hotel
+            corridors.
           </p>
 
           <div className="about-pillars">

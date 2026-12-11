@@ -59,13 +59,13 @@ export default function GuestReviews() {
     >
       <div className="container">
         <header className="reviews-header">
-          <p className="reviews-eyebrow">GUEST REVIEWS</p>
+          <p className="reviews-eyebrow">Guest stories</p>
           <h2 id={headingId} className="section-title reviews-title">
             What our guests say
           </h2>
           <p className="reviews-subtitle">
-            Sample guest stories from Kodaikanal tent stays, misty pine ridges,
-            and handcrafted wooden cottages.
+            First-hand impressions from travelers who spent quiet mornings above
+            the clouds and evenings around the campfire.
           </p>
         </header>
 

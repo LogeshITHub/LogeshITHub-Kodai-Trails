@@ -2,12 +2,10 @@ import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { formatINR } from "../utils/filterStays";
-import { useScrollReveal } from "../utils/useScrollReveal";
 import BookNowButton from "./BookNowButton";
 import StayImage from "./StayImage";
 
 export default function StayCard({ stay, selectedGuests = 0, fromSearch = "" }) {
-  const { ref, isVisible } = useScrollReveal();
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
@@ -20,14 +18,6 @@ export default function StayCard({ stay, selectedGuests = 0, fromSearch = "" }) 
   const hasMultipleImages = images.length > 1;
   const activeImage = images[activeIndex] || images[0];
   const isWooden = stay.type === "Wooden House";
-  const hasOffer =
-    Number(stay.originalPrice) > Number(stay.pricePerNight) &&
-    Number(stay.pricePerNight) > 0;
-  const discountPercent = hasOffer
-    ? Math.round(
-        ((stay.originalPrice - stay.pricePerNight) / stay.originalPrice) * 100
-      )
-    : 0;
 
   function handlePrevImage(event) {
     event.preventDefault();
@@ -44,10 +34,7 @@ export default function StayCard({ stay, selectedGuests = 0, fromSearch = "" }) 
   }
 
   return (
-    <article
-      ref={ref}
-      className={`stay-card reveal${isVisible ? " is-visible" : ""}`}
-    >
+    <article className="stay-card">
       <div className="stay-card-media">
         <Link
           to={detailPath}
@@ -75,7 +62,7 @@ export default function StayCard({ stay, selectedGuests = 0, fromSearch = "" }) 
         </span>
 
         {stay.featured && (
-          <span className="stay-top-pick-badge">TOP PICKS</span>
+          <span className="stay-top-pick-badge">Featured Stay</span>
         )}
 
         {hasMultipleImages && (
@@ -126,36 +113,26 @@ export default function StayCard({ stay, selectedGuests = 0, fromSearch = "" }) 
       </div>
 
       <div className="stay-card-body">
-        <div className="stay-card-header-row">
-          <h3 className="stay-card-title">
-            <Link
-              to={detailPath}
-              state={linkState}
-              className="stay-card-title-link"
-            >
-              {stay.name}
-            </Link>
-          </h3>
-
-          {typeof stay.rating === "number" && (
-            <span
-              className="stay-rating-score"
-              aria-label={`Rated ${stay.rating.toFixed(1)} out of 5`}
-            >
-              {stay.rating.toFixed(1)}
-            </span>
-          )}
+        <div className="stay-card-top-row">
+          <p className="stay-card-location">{stay.location}, Kodaikanal</p>
+          <span className="stay-inquiry-pill">Inquire for dates</span>
         </div>
 
-        <div className="stay-card-meta-row">
-          <p className="stay-card-meta">
-            {stay.location}, Kodaikanal &middot; Up to {stay.maxGuests} guests
-            &middot; {stay.beds} {stay.beds === 1 ? "bed" : "beds"}
-          </p>
-          {stay.ratingCountLabel && (
-            <span className="stay-rating-count">{stay.ratingCountLabel}</span>
-          )}
-        </div>
+        <h3 className="stay-card-title">
+          <Link
+            to={detailPath}
+            state={linkState}
+            className="stay-card-title-link"
+          >
+            {stay.name}
+          </Link>
+        </h3>
+
+        <p className="stay-card-meta">
+          Up to {stay.maxGuests} guests &middot;{" "}
+          {stay.bedSummary ||
+            `${stay.beds} ${stay.beds === 1 ? "bed" : "beds"}`}
+        </p>
 
         <p className="stay-card-desc">{stay.shortDescription}</p>
 
@@ -167,8 +144,8 @@ export default function StayCard({ stay, selectedGuests = 0, fromSearch = "" }) 
           ))}
         </div>
 
-        <p className="stay-card-amenities">
-          {stay.amenities.slice(0, 3).join(" · ")}
+        <p className="stay-card-amenities" title={stay.amenities.join(", ")}>
+          {stay.amenities.slice(0, 3).join(", ")}
         </p>
 
         <div className="stay-card-footer">
@@ -179,16 +156,7 @@ export default function StayCard({ stay, selectedGuests = 0, fromSearch = "" }) 
               </span>
               <span className="stay-card-price-unit">/ night</span>
             </div>
-            {discountPercent > 0 && (
-              <div className="stay-card-offer-row">
-                <span className="stay-card-original-price">
-                  {formatINR(stay.originalPrice)}
-                </span>
-                <span className="stay-card-offer-badge">
-                  {discountPercent}% off
-                </span>
-              </div>
-            )}
+            <span className="stay-card-inquiry-note">Direct WhatsApp quote</span>
           </div>
 
           <div className="stay-card-actions">

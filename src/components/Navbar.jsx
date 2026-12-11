@@ -3,6 +3,7 @@ import { Menu, Search, X } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { siteConfig } from "../config/siteConfig";
 import { useFocusTrap } from "../utils/useFocusTrap";
+import BookNowButton from "./BookNowButton";
 
 export default function Navbar() {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -46,8 +47,8 @@ export default function Navbar() {
     const activeType = params.get("type");
     if (activeType === "Tent Stay") return "tent";
     if (activeType === "Wooden House") return "wooden";
-    if (location.hash === "#reviews") return "reviews";
-    return "home";
+    if (location.hash === "#explore-stays") return "explore";
+    return "explore";
   }, [location.pathname, location.search, location.hash]);
 
   function navigateHome() {
@@ -120,11 +121,11 @@ export default function Navbar() {
         <nav className="nav-links" aria-label="Main navigation">
           <button
             type="button"
-            className={`nav-link-btn${activeNavKey === "home" ? " is-active" : ""}`}
-            aria-current={activeNavKey === "home" ? "page" : undefined}
-            onClick={navigateHome}
+            className={`nav-link-btn${activeNavKey === "explore" ? " is-active" : ""}`}
+            aria-current={activeNavKey === "explore" ? "page" : undefined}
+            onClick={() => navigateToSection("#explore-stays", "")}
           >
-            Home
+            Explore Stays
           </button>
           <button
             type="button"
@@ -148,14 +149,6 @@ export default function Navbar() {
           </button>
           <button
             type="button"
-            className={`nav-link-btn${activeNavKey === "reviews" ? " is-active" : ""}`}
-            aria-current={activeNavKey === "reviews" ? "page" : undefined}
-            onClick={() => navigateToSection("#reviews", "")}
-          >
-            Reviews
-          </button>
-          <button
-            type="button"
             className={`nav-link-btn${activeNavKey === "contact" ? " is-active" : ""}`}
             aria-current={activeNavKey === "contact" ? "page" : undefined}
             onClick={navigateContact}
@@ -174,13 +167,12 @@ export default function Navbar() {
             <Search size={18} aria-hidden="true" />
           </button>
 
-          <button
-            type="button"
-            className="btn btn--primary nav-cta"
-            onClick={handleExploreStays}
-          >
-            Explore Stays
-          </button>
+          <BookNowButton
+            stay={null}
+            label="Inquire Now"
+            variant="primary"
+            className="nav-cta"
+          />
 
           <button
             ref={hamburgerRef}
@@ -232,11 +224,11 @@ export default function Navbar() {
             <nav className="nav-drawer-links" aria-label="Mobile navigation">
               <button
                 type="button"
-                className={`nav-drawer-link${activeNavKey === "home" ? " is-active" : ""}`}
-                aria-current={activeNavKey === "home" ? "page" : undefined}
-                onClick={navigateHome}
+                className={`nav-drawer-link${activeNavKey === "explore" ? " is-active" : ""}`}
+                aria-current={activeNavKey === "explore" ? "page" : undefined}
+                onClick={handleExploreStays}
               >
-                Home
+                Explore Stays
               </button>
               <button
                 type="button"
@@ -260,14 +252,6 @@ export default function Navbar() {
               </button>
               <button
                 type="button"
-                className={`nav-drawer-link${activeNavKey === "reviews" ? " is-active" : ""}`}
-                aria-current={activeNavKey === "reviews" ? "page" : undefined}
-                onClick={() => navigateToSection("#reviews", "")}
-              >
-                Reviews
-              </button>
-              <button
-                type="button"
                 className={`nav-drawer-link${activeNavKey === "contact" ? " is-active" : ""}`}
                 aria-current={activeNavKey === "contact" ? "page" : undefined}
                 onClick={navigateContact}
@@ -277,13 +261,12 @@ export default function Navbar() {
             </nav>
 
             <div className="nav-drawer-footer">
-              <button
-                type="button"
-                className="btn btn--primary btn--full"
-                onClick={handleExploreStays}
-              >
-                Explore Stays
-              </button>
+              <BookNowButton
+                stay={null}
+                label="Inquire on WhatsApp"
+                variant="primary"
+                fullWidth
+              />
             </div>
           </div>
         </div>

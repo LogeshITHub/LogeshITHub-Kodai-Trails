@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { ArrowRight, Pause, Play, Plus, Search, X } from "lucide-react";
+import { ArrowRight, Pause, Play, Search } from "lucide-react";
 import { siteConfig } from "../config/siteConfig";
 import { GUEST_FILTER_OPTIONS, STAY_TYPES } from "../data/stays";
 import { formatINR } from "../utils/filterStays";
@@ -46,7 +46,6 @@ export default function Hero({ filters, onApplyQuickSearch }) {
   const [stayType, setStayType] = useState(filters.stayType);
   const [minGuests, setMinGuests] = useState(filters.minGuests);
   const [maxPrice, setMaxPrice] = useState(filters.maxPrice);
-  const [isQuickSearchOpen, setIsQuickSearchOpen] = useState(false);
   const [isMotionPlaying, setIsMotionPlaying] = useState(true);
 
   const heroRef = useRef(null);
@@ -57,11 +56,8 @@ export default function Hero({ filters, onApplyQuickSearch }) {
   const pointerTargetRef = useRef({ x: 0, y: 0 });
   const pointerCurrentRef = useRef({ x: 0, y: 0 });
   const motionElapsedMsRef = useRef(0);
-  const quickFinderRef = useRef(null);
-  const triggerRef = useRef(null);
 
   const headingId = useId();
-  const quickSearchId = useId();
   const typeId = useId();
   const guestsId = useId();
   const budgetId = useId();
@@ -71,33 +67,6 @@ export default function Hero({ filters, onApplyQuickSearch }) {
     setMinGuests(filters.minGuests);
     setMaxPrice(filters.maxPrice);
   }, [filters.stayType, filters.minGuests, filters.maxPrice]);
-
-  useEffect(() => {
-    if (!isQuickSearchOpen) return undefined;
-
-    function handleKeyDown(event) {
-      if (event.key === "Escape") {
-        setIsQuickSearchOpen(false);
-        triggerRef.current?.focus();
-      }
-    }
-
-    function handlePointerDown(event) {
-      if (
-        quickFinderRef.current &&
-        !quickFinderRef.current.contains(event.target)
-      ) {
-        setIsQuickSearchOpen(false);
-      }
-    }
-
-    document.addEventListener("keydown", handleKeyDown);
-    document.addEventListener("pointerdown", handlePointerDown);
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.removeEventListener("pointerdown", handlePointerDown);
-    };
-  }, [isQuickSearchOpen]);
 
   useEffect(() => {
     if (typeof window === "undefined") return undefined;
@@ -287,7 +256,6 @@ export default function Hero({ filters, onApplyQuickSearch }) {
 
   function handleSubmit(event) {
     event.preventDefault();
-    setIsQuickSearchOpen(false);
     onApplyQuickSearch({
       stayType,
       minGuests: Number(minGuests) || 0,
@@ -311,10 +279,10 @@ export default function Hero({ filters, onApplyQuickSearch }) {
         : "hero";
   const activeBadgeLabel =
     filters.stayType === "Tent Stay"
-      ? "PINE RIDGES · TENT STAYS"
+      ? "Canvas Tent Camps"
       : filters.stayType === "Wooden House"
-        ? "SHOLA VALLEYS · WOODEN HOUSES"
-        : "MISTY HILLS · KODAIKANAL";
+        ? "Timber Chalets"
+        : "Vattakanal Ridges";
 
   return (
     <section ref={heroRef} className="hero" aria-labelledby={headingId}>
@@ -391,17 +359,16 @@ export default function Hero({ filters, onApplyQuickSearch }) {
           </p>
 
           <h1 id={headingId} className="hero-title">
-            Find Your
+            Find Your Escape
             <br />
-            Escape{" "}
-            <span className="title-accent">
-              in the
-              <br />
-              misty hills.
-            </span>
+            <span className="title-accent">in the Hills.</span>
           </h1>
 
           <p className="hero-subtitle">{siteConfig.hero.subtitle}</p>
+
+          <p className="hero-fact-line">
+            4 tent stays from ₹2,200 &middot; 3 wooden houses from ₹4,500 per night
+          </p>
 
           <div className="hero-cta-row">
             <button
@@ -409,7 +376,7 @@ export default function Hero({ filters, onApplyQuickSearch }) {
               className="btn btn--primary"
               onClick={scrollToExploreSection}
             >
-              Explore Our Stays
+              Explore Stays
             </button>
 
             <button
@@ -417,121 +384,84 @@ export default function Hero({ filters, onApplyQuickSearch }) {
               className="hero-arrow-link"
               onClick={handleBrowseTentStays}
             >
-              <span>Browse Tent Stays</span>
+              <span>View Tent Stays</span>
               <ArrowRight size={16} aria-hidden="true" />
             </button>
           </div>
         </div>
 
-        <div ref={quickFinderRef} className="hero-quick-finder">
-          {isQuickSearchOpen && (
-            <form
-              id={quickSearchId}
-              className="hero-quick-popover"
-              onSubmit={handleSubmit}
-              aria-label="Quick stay search"
-            >
-              <div className="hero-quick-popover-header">
-                <span className="hero-quick-popover-title">
-                  Quick Stay Finder
-                </span>
-                <button
-                  type="button"
-                  className="hero-quick-close"
-                  aria-label="Close quick stay finder"
-                  onClick={() => {
-                    setIsQuickSearchOpen(false);
-                    triggerRef.current?.focus();
-                  }}
-                >
-                  <X size={15} aria-hidden="true" />
-                </button>
-              </div>
-
-              <div className="hero-quick-fields">
-                <div className="hero-field">
-                  <label htmlFor={typeId} className="hero-field-label">
-                    Stay Type
-                  </label>
-                  <select
-                    id={typeId}
-                    className="hero-field-select"
-                    value={stayType}
-                    onChange={(event) => setStayType(event.target.value)}
-                  >
-                    {STAY_TYPES.map((type) => (
-                      <option key={type} value={type}>
-                        {type === "All" ? "All Stays" : type}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="hero-field">
-                  <label htmlFor={guestsId} className="hero-field-label">
-                    Guests
-                  </label>
-                  <select
-                    id={guestsId}
-                    className="hero-field-select"
-                    value={minGuests}
-                    onChange={(event) =>
-                      setMinGuests(Number(event.target.value))
-                    }
-                  >
-                    {GUEST_FILTER_OPTIONS.map((count) => (
-                      <option key={count} value={count}>
-                        {count === 0 ? "Any Guests" : `${count}+ Guests`}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="hero-field">
-                  <label htmlFor={budgetId} className="hero-field-label">
-                    Max Budget
-                  </label>
-                  <select
-                    id={budgetId}
-                    className="hero-field-select"
-                    value={maxPrice}
-                    onChange={(event) => setMaxPrice(event.target.value)}
-                  >
-                    <option value="">Any Budget</option>
-                    {budgetOptions.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                className="btn btn--primary btn--full hero-search-submit"
+        <form
+          className="hero-search-bar"
+          onSubmit={handleSubmit}
+          aria-label="Search Kodaikanal stays"
+        >
+          <div className="hero-search-fields">
+            <div className="hero-field">
+              <label htmlFor={typeId} className="hero-field-label">
+                Stay Type
+              </label>
+              <select
+                id={typeId}
+                className="hero-field-select"
+                value={stayType}
+                onChange={(event) => setStayType(event.target.value)}
               >
-                <Search size={16} aria-hidden="true" />
-                <span>Explore Stays</span>
-              </button>
-            </form>
-          )}
+                {STAY_TYPES.map((type) => (
+                  <option key={type} value={type}>
+                    {type === "All" ? "All Stays" : type}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="hero-field">
+              <label htmlFor={guestsId} className="hero-field-label">
+                Guests
+              </label>
+              <select
+                id={guestsId}
+                className="hero-field-select"
+                value={minGuests}
+                onChange={(event) =>
+                  setMinGuests(Number(event.target.value))
+                }
+              >
+                {GUEST_FILTER_OPTIONS.map((count) => (
+                  <option key={count} value={count}>
+                    {count === 0 ? "Any Guests" : `${count}+ Guests`}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="hero-field">
+              <label htmlFor={budgetId} className="hero-field-label">
+                Max Budget
+              </label>
+              <select
+                id={budgetId}
+                className="hero-field-select"
+                value={maxPrice}
+                onChange={(event) => setMaxPrice(event.target.value)}
+              >
+                <option value="">Any Budget</option>
+                {budgetOptions.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
 
           <button
-            ref={triggerRef}
-            type="button"
-            className={`hero-quick-trigger${isQuickSearchOpen ? " is-open" : ""}`}
-            aria-expanded={isQuickSearchOpen}
-            aria-controls={quickSearchId}
-            onClick={() => setIsQuickSearchOpen((prev) => !prev)}
+            type="submit"
+            className="btn btn--forest hero-search-submit"
           >
-            <span className="hero-quick-dot" aria-hidden="true" />
-            <span className="hero-quick-trigger-label">Quick Stay Finder</span>
-            <span className="hero-quick-trigger-badge" aria-hidden="true">
-              <Plus size={15} className="hero-quick-trigger-icon" />
-            </span>
+            <Search size={16} aria-hidden="true" />
+            <span>Find Stays</span>
           </button>
-        </div>
+        </form>
       </div>
     </section>
   );

@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { ArrowRight, ChevronUp, Clock, MapPin, MessageCircle, Phone } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { siteConfig } from "../config/siteConfig";
@@ -13,7 +12,6 @@ import { useBookingNotice } from "./InquiryNoticeModal";
 export default function Footer() {
   const navigate = useNavigate();
   const { openNotice } = useBookingNotice();
-  const [showBackToTop, setShowBackToTop] = useState(false);
 
   const normalizedPhone = normalizeWhatsAppNumber(
     siteConfig.booking.whatsappNumber
@@ -21,18 +19,6 @@ export default function Footer() {
   const telHref = normalizedPhone ? `tel:+${normalizedPhone}` : null;
   const displayPhone = formatPhoneDisplay(siteConfig.booking.whatsappNumber);
   const whatsAppInfo = buildWhatsAppUrl(null);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return undefined;
-
-    const handleScroll = () => {
-      setShowBackToTop(window.scrollY > 400);
-    };
-
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
 
   function navigateHome() {
     navigate("/", { state: { scrollToTop: Date.now() } });
@@ -65,8 +51,7 @@ export default function Footer() {
   }
 
   return (
-    <>
-      <footer className="site-footer">
+    <footer className="site-footer">
         <div className="container footer-grid">
           {/* Column 1: Brand & Contact */}
           <div className="footer-brand-col">
@@ -218,9 +203,9 @@ export default function Footer() {
                 <button
                   type="button"
                   className="footer-link-btn"
-                  onClick={() => navigateToSection("#reviews", "")}
+                  onClick={() => navigateToSection("#about", "")}
                 >
-                  Guest Reviews
+                  Why Kodai Trails
                 </button>
               </li>
               <li>
@@ -288,8 +273,8 @@ export default function Footer() {
                 {siteConfig.brand.name}. All rights reserved.
               </p>
               <p className="footer-disclaimer">
-                Mock property listings are illustrative placeholders pending
-                final host onboarding.
+                Illustrative accommodation catalog for Kodaikanal stays.
+                Availability and rates are confirmed directly via WhatsApp.
               </p>
             </div>
 
@@ -354,21 +339,19 @@ export default function Footer() {
               >
                 <MapPin size={17} aria-hidden="true" />
               </Link>
+
+              <button
+                type="button"
+                className="footer-social-circle footer-back-top-circle"
+                aria-label="Back to top"
+                title="Back to top"
+                onClick={handleBackToTop}
+              >
+                <ChevronUp size={18} aria-hidden="true" />
+              </button>
             </div>
           </div>
         </div>
       </footer>
-
-      <button
-        type="button"
-        className={`back-to-top-btn${showBackToTop ? " is-visible" : ""}`}
-        aria-label="Back to top"
-        aria-hidden={!showBackToTop}
-        tabIndex={showBackToTop ? 0 : -1}
-        onClick={handleBackToTop}
-      >
-        <ChevronUp size={20} aria-hidden="true" />
-      </button>
-    </>
   );
 }
