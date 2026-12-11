@@ -9,7 +9,6 @@ import Footer from "../components/Footer";
 import Hero from "../components/Hero";
 import Navbar from "../components/Navbar";
 import PopularDestinations from "../components/PopularDestinations";
-import StayCategories from "../components/StayCategories";
 import StayFilters from "../components/StayFilters";
 import StayGrid from "../components/StayGrid";
 import { SORT_OPTIONS, STAYS, getUniqueLocations } from "../data/stays";
@@ -240,12 +239,6 @@ export default function HomePage() {
         <Hero
           filters={filters}
           onApplyQuickSearch={handleApplyQuickSearch}
-        />
-
-        <StayCategories
-          stays={STAYS}
-          activeType={filters.stayType}
-          onSelectType={handleSelectCategory}
         />
 
         <PopularDestinations
